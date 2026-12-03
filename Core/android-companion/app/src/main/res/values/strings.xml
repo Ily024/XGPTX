@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">XGPT همراه اندروید</string>
+    <string name="accessibility_service_label">همراه اختیاری XGPT</string>
+    <string name="accessibility_service_description">سرویس آزمایشی و اختیاری. محتوای صفحه را نمی‌خواند، ثبت یا ارسال نمی‌کند و هیچ کنشی انجام نمی‌دهد. برای فعال‌سازی، کاربر باید این توضیح را در تنظیمات اندروید ببیند و صریحاً سرویس را روشن کند.</string>
+</resources>
