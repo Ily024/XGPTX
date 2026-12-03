@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive-icon foreground: emerald orbit ring + XGPT "X" inside the 72dp
+  safe zone, so circular and squircle launcher masks never clip the mark.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M54,26 a28,28 0 1 0 0.001,0 z M54,34 a20,20 0 1 1 -0.001,0 z" />
+
+    <path
+        android:fillColor="#071018"
+        android:pathData="M38,38 h10 l6,9 6,-9 h10 l-11,16 11,16 h-10 l-6,-9 -6,9 h-10 l11,-16 z" />
+
+    <path
+        android:fillColor="#A7F3D0"
+        android:pathData="M74,70 m-7,0 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0" />
+</vector>

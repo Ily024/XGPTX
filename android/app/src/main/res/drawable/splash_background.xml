@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launch frame: the dashboard's own background colour with the XGPT mark
+  centred, so the first frame already looks like the app instead of a blank
+  dark rectangle.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/xgpt_background" />
+    <item
+        android:width="132dp"
+        android:height="132dp"
+        android:drawable="@drawable/ic_launcher"
+        android:gravity="center" />
+</layer-list>

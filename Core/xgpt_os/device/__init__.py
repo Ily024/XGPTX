@@ -1,0 +1,1 @@
+"""Typed device capability adapters."""

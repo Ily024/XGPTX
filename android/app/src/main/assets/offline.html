@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>XGPT — رانتایم در دسترس نیست</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, "Vazirmatn", "IRANSans", Tahoma, sans-serif;
+    background: #071018;
+    color: #e6edf3;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: min(520px, 100%);
+    background: #0c1a24;
+    border: 1px solid #16303f;
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  }
+  .mark {
+    width: 64px; height: 64px; margin: 0 auto 16px;
+    border-radius: 18px; background: #10B981;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 30px; color: #04120C;
+  }
+  h1 { font-size: 20px; margin: 0 0 10px; font-weight: 700; }
+  p  { font-size: 14px; line-height: 2; color: #9fb2bd; margin: 0 0 16px; }
+  code {
+    display: block; direction: ltr;
+    background: #071018; border: 1px solid #16303f;
+    border-radius: 12px; padding: 12px 14px;
+    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
+    font-size: 15px; color: #A7F3D0; letter-spacing: .5px;
+    user-select: all; -webkit-user-select: all;
+  }
+  .row { display: flex; gap: 10px; margin-top: 18px; }
+  button {
+    flex: 1; font: inherit; font-size: 14px; font-weight: 600;
+    padding: 12px 16px; border-radius: 12px; cursor: pointer;
+  }
+  #retry { background: #10B981; color: #04120C; border: 0; }
+  #retry:active { transform: scale(.98); }
+  #copy  { background: transparent; color: #9fb2bd; border: 1px solid #16303f; }
+  .status { margin-top: 16px; font-size: 12px; color: #5c6b74; }
+  .diag {
+    margin-top: 12px; font-size: 11px; color: #7f8f99;
+    direction: ltr; font-family: ui-monospace, Menlo, monospace;
+  }
+  .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: #F59E0B; margin-inline-end: 6px; animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">X</div>
+    <h1>رانتایم XGPT در دسترس نیست</h1>
+    <p>
+      این اپ فقط نمای داشبورد XGPT را از روی همین دستگاه نشان می‌دهد.
+      اگر پنجرهٔ Termux باز است، دستور زیر را اجرا کنید:
+    </p>
+    <code id="cmd">Xgpt start</code>
+    <div class="row">
+      <button id="retry" type="button">تلاش دوباره</button>
+      <button id="copy" type="button">کپی دستور</button>
+    </div>
+    <div class="status"><span class="dot"></span><span id="status">رانتایم روی 127.0.0.1:41813 پاسخ نداد.</span></div>
+    <div class="diag" id="diag"></div>
+  </div>
+
+<script>
+  var RUNTIME = "http://127.0.0.1:41813/";
+  var statusEl = document.getElementById("status");
+  var diagEl = document.getElementById("diag");
+
+  // The WebView error code is passed in the query string by MainActivity.
+  // Showing it on-device avoids guessing between "runtime stopped", blocked
+  // cleartext, a proxy and a missing permission.
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code");
+  var desc = params.get("desc");
+  if (code) {
+    diagEl.textContent = "WebView error " + code + (desc ? " · " + desc : "");
+  }
+
+  function go() {
+    statusEl.textContent = "در حال اتصال دوباره…";
+    window.location.replace(RUNTIME);
+  }
+
+  document.getElementById("retry").addEventListener("click", go);
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = document.getElementById("cmd").textContent;
+    var done = function () { statusEl.textContent = "دستور کپی شد."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  // One automatic retry: covers "runtime was still starting" without a
+  // fetch() that file:// cannot perform cross-origin.
+  setTimeout(go, 6000);
+</script>
+</body>
+</html>

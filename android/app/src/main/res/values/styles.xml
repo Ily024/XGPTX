@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Full-bleed WebView: no action bar, edge-to-edge dark surface that
+         matches the dashboard shell so the launch frame is seamless. -->
+    <style name="Theme.Xgpt" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:statusBarColor">@color/xgpt_background</item>
+        <item name="android:navigationBarColor">@color/xgpt_background</item>
+        <item name="android:colorPrimary">@color/xgpt_primary</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

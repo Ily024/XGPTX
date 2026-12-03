@@ -1,0 +1,8 @@
+# Android build artifacts (never committed)
+.gradle/
+build/
+local.properties
+
+# Signing material is generated locally, never committed
+*.keystore
+*.jks

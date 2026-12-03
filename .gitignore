@@ -1,0 +1,38 @@
+# Python environments, caches, and generated metadata
+**/.venv/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/*.egg-info/
+
+# JavaScript dependencies and generated frontend output
+**/node_modules/
+/Core/frontend/dist/
+/Core/frontend/coverage/
+/Core/frontend/*.tsbuildinfo
+
+# Local state and credentials
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+/Core/data/
+/Core/.local/
+/Core/.xgpt-runtime.pid
+/Core/.xgpt-runtime.log
+
+# Android build/signing artifacts
+/Core/android-companion/.gradle/
+/Core/android-companion/**/build/
+/Core/android-companion/local.properties
+*.jks
+*.keystore
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/

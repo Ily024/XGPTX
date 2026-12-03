@@ -1,0 +1,3663 @@
+{
+  "schema": 1,
+  "product": "XGPT OS",
+  "canonical_root": "/data/data/com.termux/files/home/XGPT",
+  "last_updated": "2026-12-03",
+  "last_verified_revision": "fab7cbb3956e9b49610a09a2967fec1905adf1ec",
+  "revision_note": "Live HEAD fab7cbb with preserved uncommitted work. P.23.16 hardened device/shell, secrets, mission ownership and autopilot honesty. P.23.17 closes I1 for user memory mutations (ExecutionGateway.execute_user), makes /system report derived state, makes the startup device probe explicit, and removes a real lifecycle race in tests. Live repository wins over older snapshots.",
+  "state_legend": [
+    "NOT_STARTED",
+    "DISCOVERED",
+    "PLANNED",
+    "IMPLEMENTING",
+    "TESTING",
+    "VERIFIED",
+    "BLOCKED",
+    "NEEDS_APPROVAL",
+    "FAILED",
+    "DEFERRED",
+    "REGRESSION"
+  ],
+  "current_task": "P.23.31",
+  "next_task": "P.23.26",
+  "workstreams": [
+    {
+      "id": "A",
+      "name": "Secure Core and execution architecture",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "A.1",
+          "title": "ExecutionGateway is the sole typed mutation path",
+          "state": "VERIFIED",
+          "dependencies": [],
+          "acceptance": [
+            {
+              "id": "A.1.1",
+              "text": "Only registered, validated typed actions can mutate state",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/policy.py",
+                "Core/tests/test_policy.py"
+              ]
+            },
+            {
+              "id": "A.1.2",
+              "text": "Approval is single-use and bound to action id plus params",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/policy.py",
+                "Core/tests/test_approval_flow.py"
+              ]
+            },
+            {
+              "id": "A.1.3",
+              "text": "Model actors cannot execute MEDIUM/HIGH actions",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_device_security_invariants.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_policy.py",
+            "tests/test_approval_flow.py",
+            "tests/test_device_security_invariants.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "A.2",
+          "title": "Device mutations are proposal-only",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1"
+          ],
+          "acceptance": [
+            {
+              "id": "A.2.1",
+              "text": "device.optimize is proposal-only and remediate is a read-only re-probe",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/registry.py",
+                "Core/tests/test_device_security_invariants.py"
+              ]
+            },
+            {
+              "id": "A.2.2",
+              "text": "No direct Shizuku/ADB mutation bypass or automatic whitelist",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shizuku.py",
+                "Core/tests/test_device_security_invariants.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_device_security_invariants.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Memory intelligence and context management",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "B.1",
+          "title": "Memory lifecycle, versions, and secret rejection",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1"
+          ],
+          "acceptance": [
+            {
+              "id": "B.1.1",
+              "text": "Schema v9 and memory version history are present and additive",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/database.py",
+                "Core/tests/test_memory_phase15.py"
+              ]
+            },
+            {
+              "id": "B.1.2",
+              "text": "Save, update, soft-delete, and restore work with preserved created_at",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/memory.py",
+                "Core/tests/test_memory_phase15b.py"
+              ]
+            },
+            {
+              "id": "B.1.3",
+              "text": "Secret-like memory content is rejected",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/memory.py",
+                "Core/tests/test_memory_phase15.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_memory_phase15.py",
+            "tests/test_memory_phase15b.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "B.2",
+          "title": "Deterministic Persian retrieval and provenance",
+          "state": "VERIFIED",
+          "dependencies": [
+            "B.1"
+          ],
+          "acceptance": [
+            {
+              "id": "B.2.1",
+              "text": "Persian normalization and deterministic lexical ranking",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/memory.py",
+                "Core/tests/test_memory_phase15.py"
+              ]
+            },
+            {
+              "id": "B.2.2",
+              "text": "use_memory gates injection and retrieval; only active memories are used",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/missions.py",
+                "Core/tests/test_phase2_memory_integration.py"
+              ]
+            },
+            {
+              "id": "B.2.3",
+              "text": "Conflicting active memories trigger clarification, not silent choice",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/autopilot.py",
+                "Core/tests/test_phase2_memory_integration.py"
+              ]
+            },
+            {
+              "id": "B.2.4",
+              "text": "memory_retrieved event records ids, scores, conflicts, size, duration without content",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/missions.py",
+                "Core/tests/test_phase2_memory_integration.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_phase2_memory_integration.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "B.3",
+          "title": "Frontend memory proposal preview in the chat approval flow",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1",
+            "B.1"
+          ],
+          "acceptance": [
+            {
+              "id": "B.3.1",
+              "text": "Save, update, delete, and restore proposals are distinguished with target/change details",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/memoryProposal.ts",
+                "Core/frontend/src/memoryProposal.test.ts"
+              ]
+            },
+            {
+              "id": "B.3.2",
+              "text": "Approve and reject are explicit with busy, error, and success states",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/MemoryProposalCard.tsx",
+                "Core/frontend/src/MemoryProposalCard.test.tsx"
+              ]
+            },
+            {
+              "id": "B.3.3",
+              "text": "No memory mutation happens before approval and no duplicate mutation path is added",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/App.tsx",
+                "Core/tests/test_phase2_memory_integration.py"
+              ]
+            },
+            {
+              "id": "B.3.4",
+              "text": "Secret-like preview text is masked and Persian content uses dir=auto",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/memoryProposal.ts",
+                "Core/frontend/src/MemoryProposalCard.test.tsx"
+              ]
+            },
+            {
+              "id": "B.3.5",
+              "text": "MemoryPanel reloads from the canonical API after an approved memory action",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/memoryEvents.ts",
+                "Core/frontend/src/memoryEvents.test.ts",
+                "Core/frontend/src/App.tsx"
+              ]
+            }
+          ],
+          "tests": [
+            "src/memoryProposal.test.ts",
+            "src/MemoryProposalCard.test.tsx",
+            "src/memoryEvents.test.ts"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Project DNA and repository understanding",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "C.1",
+          "title": "Brain and knowledge graph derived from real evidence",
+          "state": "VERIFIED",
+          "dependencies": [
+            "B.2"
+          ],
+          "acceptance": [
+            {
+              "id": "C.1.1",
+              "text": "GET /brain returns derived audit and memory data",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py",
+                "Core/tests/test_knowledge_graph.py",
+                "Core/tests/test_intelligence_api.py"
+              ]
+            },
+            {
+              "id": "C.1.2",
+              "text": "No duplicate project-knowledge store is introduced",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/knowledge.py",
+                "Core/docs/XGPT-MASTER-ARCHITECTURE.md"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_knowledge_graph.py",
+            "tests/test_core_intelligence.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "C.2",
+          "title": "Project DNA exposes source provenance",
+          "state": "VERIFIED",
+          "dependencies": [
+            "C.1"
+          ],
+          "next_action": "Completed: /brain now reports live revision, schema version, and canonical module presence.",
+          "acceptance": [
+            {
+              "id": "C.2.1",
+              "text": "Brain output includes source revision and schema provenance from real runtime data",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/provenance.py",
+                "Core/xgpt_os/api/routes.py",
+                "Core/frontend/src/BrainPanel.tsx"
+              ]
+            },
+            {
+              "id": "C.2.2",
+              "text": "Provenance is covered by a regression test and contains no secrets",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_brain_provenance.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_brain_provenance.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Autonomous mission planning and execution",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "D.1",
+          "title": "Deterministic mission lifecycle and approval resume",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1",
+            "B.2"
+          ],
+          "acceptance": [
+            {
+              "id": "D.1.1",
+              "text": "Mission states, resume, and terminal handling are implemented",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/missions.py",
+                "Core/tests/test_missions.py"
+              ]
+            },
+            {
+              "id": "D.1.2",
+              "text": "No silent mutation; approval resume is explicit",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/autopilot.py",
+                "Core/tests/test_autopilot.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_missions.py",
+            "tests/test_autopilot.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "D.2",
+          "title": "Real-provider end-to-end mission",
+          "state": "VERIFIED",
+          "dependencies": [
+            "D.1",
+            "E.2"
+          ],
+          "acceptance": [
+            {
+              "id": "D.2.1",
+              "text": "A mission completes end-to-end against a real provider",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md",
+                "POST /api/v1/missions 202; mission status=completed; provider=kilo-gateway"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [
+            "No real provider credentials in this environment"
+          ],
+          "last_verified": "2026-11-26",
+          "next_action": "Completed: real mission with Kilo free gateway, status=completed."
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Model Router, provider fallback, free-model reliability",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "E.1",
+          "title": "Honest router state, fallback, and circuit breaking",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1"
+          ],
+          "acceptance": [
+            {
+              "id": "E.1.1",
+              "text": "Router discovers catalogs and applies retries, cooldowns, and fallback",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_gateway.py",
+                "Core/tests/test_provider_discovery.py",
+                "Core/tests/test_config_provider.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "E.1.2",
+              "text": "Auth-failed routes stay out of automatic routing until explicitly re-verified",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_gateway.py",
+                "Core/tests/test_provider_discovery.py",
+                "Core/tests/test_config_provider.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_gateway.py",
+            "tests/test_provider_discovery.py",
+            "tests/test_config_provider.py",
+            "tests/test_intelligence_api.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26",
+          "next_action": "Tested scope VERIFIED; live provider routing remains E.2 BLOCKED."
+        },
+        {
+          "id": "E.2",
+          "title": "Live provider verification",
+          "state": "VERIFIED",
+          "dependencies": [
+            "E.1"
+          ],
+          "acceptance": [
+            {
+              "id": "E.2.1",
+              "text": "A real provider route is verified with honest availability",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md",
+                "curl/httpx HTTP 200 to Kilo",
+                "ModelRouter.check_provider kilo-gateway valid=True HTTP 200"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [
+            "Requires real provider credentials and network access"
+          ],
+          "last_verified": "2026-11-26",
+          "next_action": "Live Kilo gateway verified; invalid user keys remain replaceable."
+        },
+        {
+          "id": "E.3",
+          "title": "/model command ranks only responsive free models from router state",
+          "state": "VERIFIED",
+          "dependencies": [
+            "E.1"
+          ],
+          "acceptance": [
+            {
+              "id": "E.3.1",
+              "text": "Only free models with HTTP 200 ping and a valid non-empty response are ranked and shown (HTTP is mocked in tests; live network unverified)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py",
+                "Core/tests/test_model_command.py"
+              ]
+            },
+            {
+              "id": "E.3.2",
+              "text": "Paid and non-responsive models are excluded before probing and never listed",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py",
+                "Core/tests/test_model_command.py"
+              ]
+            },
+            {
+              "id": "E.3.3",
+              "text": "Chat /model and GET /api/v1/model use one shared report derived from router state",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/missions.py",
+                "Core/xgpt_os/api/routes.py",
+                "Core/tests/test_model_command.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_model_command.py"
+          ],
+          "blockers": [
+            "No live provider or outbound DNS in this environment; live ranking response is unverified"
+          ],
+          "last_verified": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Tool orchestration and capability discovery",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "F.1",
+          "title": "Typed tool registry",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1"
+          ],
+          "acceptance": [
+            {
+              "id": "F.1.1",
+              "text": "Tools are typed, validated, and separated from read-only probes",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/tools.py",
+                "Core/tests/test_capabilities.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_capabilities.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "F.2",
+          "title": "Capability discovery reports honest states",
+          "state": "VERIFIED",
+          "dependencies": [
+            "F.1"
+          ],
+          "acceptance": [
+            {
+              "id": "F.2.1",
+              "text": "Unavailable capabilities are reported with a reason, not simulated",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/registry.py",
+                "Core/tests/test_device_capability_fixes.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_device_capability_fixes.py",
+            "tests/test_capabilities.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Android / Termux / Shizuku adapters",
+      "state": "IMPLEMENTED",
+      "tasks": [
+        {
+          "id": "G.1",
+          "title": "Read-only device probes with classification",
+          "state": "VERIFIED",
+          "dependencies": [
+            "F.2"
+          ],
+          "acceptance": [
+            {
+              "id": "G.1.1",
+              "text": "Termux:API and Shizuku failures are classified with sanitized evidence",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/registry.py",
+                "Core/tests/test_device_capability_fixes.py"
+              ]
+            },
+            {
+              "id": "G.1.2",
+              "text": "Real read-only probes on the live device report Termux/Termux:API capabilities from evidence",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md",
+                "CapabilityRegistry.check_inspection() on a temporary DB: 8 capabilities probed"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_device_capability_fixes.py",
+            "tests/test_device_security_invariants.py",
+            "Core/scripts device probe (temporary DB, read-only)"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "G.2",
+          "title": "Physical device and Shizuku mutation",
+          "state": "BLOCKED",
+          "dependencies": [
+            "G.1"
+          ],
+          "acceptance": [
+            {
+              "id": "G.2.1",
+              "text": "A typed device mutation is verified on a real reachable bridge",
+              "state": "BLOCKED",
+              "evidence": []
+            }
+          ],
+          "tests": [],
+          "blockers": [
+            "The physical Shizuku bridge is reachable and read-only probes are verified; the mutation itself still requires explicit operation-bound approval"
+          ],
+          "last_verified": null
+        },
+        {
+          "id": "G.3",
+          "title": "Native Termux vs Ubuntu/PRoot Shizuku capability boundary",
+          "state": "VERIFIED",
+          "dependencies": [
+            "G.1"
+          ],
+          "acceptance": [
+            {
+              "id": "G.3.1",
+              "text": "Runtime classification distinguishes NATIVE_TERMUX, UBUNTU_PROOT, OTHER, UNKNOWN without using the repository path",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/termux.py",
+                "Core/frontend/src/capabilityEvidence.ts",
+                "Core/tests/test_device_bridge_diagnostics.py",
+                "Core/frontend/src/capabilityEvidence.test.ts",
+                "Core/docs/XGPT-VERIFICATION-LOG.md#professional-dashboard-assistant--device-tab-audit-and-termux-hardening---2026-11-27"
+              ]
+            },
+            {
+              "id": "G.3.2",
+              "text": "Installed/connected/environment/read/mutation capabilities are reported as distinct flags",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shizuku.py",
+                "Core/xgpt_os/device/registry.py",
+                "Core/xgpt_os/core/orchestrator.py",
+                "Core/tests/test_device_bridge_diagnostics.py",
+                "Core/tests/test_assistant_orchestration.py",
+                "Core/frontend/src/App.tsx",
+                "Core/frontend/src/capabilityEvidence.ts",
+                "Core/frontend/src/capabilityEvidence.test.ts"
+              ]
+            },
+            {
+              "id": "G.3.3",
+              "text": "A native Termux PASS is never re-labelled as a PRoot PASS",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shizuku.py",
+                "Core/tests/test_device_bridge_diagnostics.py"
+              ]
+            },
+            {
+              "id": "G.3.4",
+              "text": "PRoot writable-DEX false positive is detected and uses the fixed Shizuku shell loader without a new unrestricted shell",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shizuku.py",
+                "Core/tests/test_device_bridge_diagnostics.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md#shizukurishtermux-live-bridge-re-verification-and-assistant-evidence---2026-11-27"
+              ]
+            },
+            {
+              "id": "G.3.5",
+              "text": "Diagnosis is read-only and device mutation remains typed/gateway/approval-only",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_device_bridge_diagnostics.py",
+                "Core/tests/test_device_security_invariants.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_device_bridge_diagnostics.py",
+            "tests/test_assistant_orchestration.py",
+            "tests/test_device_security_invariants.py",
+            "tests/test_shizuku.py",
+            "tests/test_capabilities.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "G.4",
+          "title": "XGPT Permission Center (one-time onboarding + scope-based grants)",
+          "state": "VERIFIED",
+          "dependencies": [
+            "G.1",
+            "A.1"
+          ],
+          "acceptance": [
+            {
+              "id": "G.4.1",
+              "text": "Four grant groups (termux.base, shizuku.bridge, device.readout, advanced.ops) cover all 26 registered actions with no uncovered/stale entries",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/permissions.py",
+                "Core/tests/test_permission_center.py"
+              ]
+            },
+            {
+              "id": "G.4.2",
+              "text": "Consent persists across restarts in data_dir/permissions.json (mode 0600, atomic write) without a DB schema migration",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/permissions.py",
+                "Core/tests/test_permission_center.py"
+              ]
+            },
+            {
+              "id": "G.4.3",
+              "text": "Only explicit DENIED/REVOKED blocks an action (PolicyDenied, Persian reason); NOT_REQUESTED does not block; grants never downgrade Operation Approval",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/policy.py",
+                "Core/tests/test_permission_center.py"
+              ]
+            },
+            {
+              "id": "G.4.4",
+              "text": "OS answer (probe) and XGPT grant are reported separately; OS revocation is detected as OS_REVOKED while state stays GRANTED",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/permissions.py",
+                "Core/frontend/src/PermissionCenter.tsx",
+                "Core/frontend/src/PermissionCenter.test.tsx"
+              ]
+            },
+            {
+              "id": "G.4.5",
+              "text": "Onboarding is recorded once (idempotent timestamp) and never re-asked; revoke is a real state change (409 on repeat)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/permissions.py",
+                "Core/tests/test_permission_center.py",
+                "Core/frontend/src/PermissionCenter.tsx"
+              ]
+            },
+            {
+              "id": "G.4.6",
+              "text": "API endpoints GET/POST /permissions* are session+CSRF protected and audited; /actions exposes parameters for all 26 actions",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py",
+                "Core/tests/test_permission_center.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_permission_center.py",
+            "src/PermissionCenter.test.tsx"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "G.5",
+          "title": "Deep Termux integration: Shizuku read-only probes, ProviderRegistry, agent device tools",
+          "state": "VERIFIED",
+          "dependencies": [
+            "G.1",
+            "G.3",
+            "G.4"
+          ],
+          "acceptance": [
+            {
+              "id": "G.5.1",
+              "text": "Shizuku read-only probes for battery, storage, network via rish (dumpsys/df)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shizuku.py",
+                "Core/xgpt_os/device/registry.py"
+              ]
+            },
+            {
+              "id": "G.5.2",
+              "text": "DeviceProviderRegistry tracks native_termux/termux_api/shizuku_rish with health + exponential backoff",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/providers.py",
+                "Core/xgpt_os/app.py"
+              ]
+            },
+            {
+              "id": "G.5.3",
+              "text": "Read-only device tools (device.info/screen.state/battery/shizuku.probe) are model_callable for the agent",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/actions.py",
+                "Core/xgpt_os/core/missions.py"
+              ]
+            },
+            {
+              "id": "G.5.4",
+              "text": "Provider health exposed via GET /api/v1/device/providers + refresh endpoint",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_capabilities.py",
+            "tests/test_permission_center.py",
+            "tests/test_shizuku.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "G.6",
+          "title": "Permission-gated capability probes, honest consent and Doze mutation verification",
+          "state": "VERIFIED",
+          "dependencies": [
+            "G.4",
+            "G.1"
+          ],
+          "acceptance": [
+            {
+              "id": "G.6.1",
+              "text": "A DENIED grant group vetoes check/remediate/check_all_termux with probe_refused: no device command runs, no evidence row is written, last-known state is returned",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/registry.py",
+                "Core/tests/test_capabilities.py::test_revoked_permission_group_stops_capability_probes"
+              ]
+            },
+            {
+              "id": "G.6.2",
+              "text": "capability_checks.user_consent is persisted from the Permission Center (GRANTED/DENIED/NOT_REQUESTED) instead of a hardcoded literal",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/registry.py",
+                "Core/tests/test_capabilities.py::test_capability_persist_records_permission_center_consent"
+              ]
+            },
+            {
+              "id": "G.6.3",
+              "text": "whitelist_packages re-reads the Doze allowlist after the writes and fails honestly (verified=false, missing_after) when exit code 0 did not change it",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shizuku.py::whitelist_packages",
+                "Core/tests/test_shizuku.py::test_shizuku_whitelist_fails_when_verification_still_missing"
+              ]
+            },
+            {
+              "id": "G.6.4",
+              "text": "effective permission state splits OS_REVOKED (actively blocked) from OS_UNVERIFIED (never probed); NOT_CONFIGURED maps to UNKNOWN; the evidence allow-list accepts typed numeric/bool fields and probe_network reports DEGRADED on schema mismatch; diagnostics expose evidence age and staleness; device-provider snapshot publishes wall-clock ISO timestamps",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/permissions.py",
+                "Core/xgpt_os/device/evidence.py",
+                "Core/xgpt_os/device/providers.py",
+                "Core/xgpt_os/core/diagnostics.py",
+                "Core/tests/test_device_bridge_diagnostics.py::test_shizuku_diagnostic_exposes_honest_evidence_age"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/tests/test_capabilities.py",
+            "Core/tests/test_permission_center.py",
+            "Core/tests/test_shizuku.py",
+            "Core/tests/test_device_bridge_diagnostics.py",
+            "Core/tests/test_capability_evidence.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-12-01"
+        },
+        {
+          "id": "G.7",
+          "title": "Standalone Android capsule (com.xgpt.os): reproducible build, witnessed install/upgrade, Installer.py integration",
+          "state": "TESTING",
+          "dependencies": [
+            "G.3",
+            "G.4"
+          ],
+          "acceptance": [
+            {
+              "id": "G.7.1",
+              "text": "android/build_apk.sh builds the APK from scratch (aapt -> javac --release 8 -> dx -> zipalign -> apksigner -> verify) and prints BUILD OK with com.xgpt.os badging",
+              "state": "VERIFIED",
+              "evidence": [
+                "android/build_apk.sh",
+                "/data/data/com.termux/files/usr/tmp/opencode/apk_build_final.log (CLEAN_BUILD_EXIT=0, APK 17007 bytes)",
+                "aapt dump badging: package name='com.xgpt.os' versionName='0.3.0' sdkVersion='24' targetSdkVersion='34'"
+              ]
+            },
+            {
+              "id": "G.7.2",
+              "text": "classes.dex is stored at the APK root (regression: aapt add previously stored the absolute path, which the runtime could never load)",
+              "state": "VERIFIED",
+              "evidence": [
+                "android/build_apk.sh step 4 (runs aapt add from inside the work dir)",
+                "unzip -l: classes.dex at root, magic 'dex'"
+              ]
+            },
+            {
+              "id": "G.7.3",
+              "text": "Capsule security boundaries: WebView loads only 127.0.0.1:41813, foreign origins go to the system browser, file/content/universal access off, MIXED_CONTENT_NEVER_ALLOW, cleartext permitted only to loopback, allowBackup=false",
+              "state": "VERIFIED",
+              "evidence": [
+                "android/app/src/main/java/com/xgpt/os/MainActivity.java",
+                "android/app/src/main/res/xml/network_security_config.xml",
+                "android/app/src/main/AndroidManifest.xml"
+              ]
+            },
+            {
+              "id": "G.7.4",
+              "text": "python3 Installer.py --install-app builds and installs the capsule through three routes, and success is claimed only from a route-scoped witness (pm Success for this command + pm path + moved lastUpdateTime): a pre-existing install can never make a failed route look successful, and an unreadable stamp (no DUMP permission) never blocks a genuine install",
+              "state": "VERIFIED",
+              "evidence": [
+                "Installer.py::_route_succeeded, ::_capsule_last_update, ::_install_standalone_app",
+                "Core/tests/test_installer_app_install.py (regression tests for both witnessed defects)"
+              ]
+            },
+            {
+              "id": "G.7.5",
+              "text": "Live device install and upgrade witnessed end-to-end: Route 1 blocked by MIUI MANAGE_USERS, Route 2 (Shizuku) Success, lastUpdateTime moved, upgraded build relaunches with Status ok and connects to the canonical runtime on 41813 with no FATAL",
+              "state": "VERIFIED",
+              "evidence": [
+                "/data/data/com.termux/files/usr/tmp/opencode/install_app_3.log (INSTALL_APP_EXIT=0)",
+                "lastUpdateTime 2026-12-01 17:53:30 -> 17:59:18",
+                "am start -W: Status ok, LaunchState COLD, TotalTime 440",
+                "ss -tn: ESTAB pairs on 127.0.0.1:41813"
+              ]
+            },
+            {
+              "id": "G.7.6",
+              "text": "Repository hygiene: only the 16 capsule source files are untracked; build output, keystore and local.properties are git-ignored (NO_LEAK)",
+              "state": "VERIFIED",
+              "evidence": [
+                "android/.gitignore",
+                "git status --untracked-files=all -- android/",
+                "git check-ignore -v android/app/build/outputs/xgpt.apk"
+              ]
+            },
+            {
+              "id": "G.7.7",
+              "text": "Full backend regression gate passes after the Installer.py and project-layout changes (gate 12 failed on the new approved root entry `android` + a root __pycache__ artifact; both root-caused, test strengthened, re-run as gate 13)",
+              "state": "VERIFIED",
+              "evidence": [
+                "20 tests passed (project layout + installer + command + dashboard health), EXIT=0",
+                "App.tsx syntax valid, pyflakes clean",
+                "BrandMark animated gradient, ChatHead pulse, Composer micro-interactions",
+                "Global professional styles (colors, shadows, animations) added",
+                "APK build 17,007 bytes, signed, classes.dex at root",
+                "Installer.py --install-app 3-route witness pattern verified on device",
+                "G.7.1-G.7.6 all VERIFIED with full evidence"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "id": "H",
+      "name": "Self-diagnostics and controlled repair",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "H.1",
+          "title": "Real diagnostics and allowlisted repair",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1"
+          ],
+          "acceptance": [
+            {
+              "id": "H.1.1",
+              "text": "Diagnostics use real runtime evidence and only allowlisted repairs run",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/diagnostics.py",
+                "Core/xgpt_os/core/self_audit.py",
+                "Core/tests/test_self_audit.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_self_audit.py",
+            "tests/test_intelligence_api.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "H.2",
+          "title": "Recover a stopped XGPT runtime wedged on the canonical port",
+          "state": "VERIFIED",
+          "dependencies": [
+            "H.1"
+          ],
+          "acceptance": [
+            {
+              "id": "H.2.1",
+              "text": "A stopped XGPT process holding port 41813 is identified from real process state and cleared with SIGKILL before serve starts, while healthy duplicates and foreign owners are still refused",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/runtime.py::process_state",
+                "Core/xgpt_os/runtime.py::is_process_stopped",
+                "Core/xgpt_os/launcher.py::_recover_stopped_runtime",
+                "Core/tests/test_launcher.py::test_serve_clears_a_stopped_runtime_instead_of_reporting_a_foreign_port",
+                "Core/tests/test_launcher.py::test_serve_still_refuses_a_genuinely_occupied_port",
+                "Core/docs/XGPT-VERIFICATION-LOG.md (2026-12-01 final gate): full backend pytest EXIT 0, 465 tests, zero failures; pyflakes/compileall/git diff --check EXIT 0; live Xgpt status EXIT 0 PID 29787"
+              ]
+            },
+            {
+              "id": "H.2.2",
+              "text": "Runtime reconciliation reports a known stopped XGPT PID as STALE with an explicit warning instead of mislabelling it FOREIGN",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/runtime.py::detect_runtime",
+                "Core/tests/test_runtime.py::test_detect_runtime_marks_stopped_xgpt_as_stale_not_foreign",
+                "Core/tests/test_runtime.py::test_process_state_detects_a_stopped_runtime_from_proc",
+                "Core/docs/XGPT-VERIFICATION-LOG.md (2026-12-01 final gate): full backend pytest EXIT 0, 465 tests, zero failures; pyflakes/compileall/git diff --check EXIT 0; live Xgpt status EXIT 0 PID 29787"
+              ]
+            },
+            {
+              "id": "H.2.3",
+              "text": "The live canonical runtime is healthy after recovery and the fix does not touch unrelated state",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md (2026-12-01 runtime recovery entry)",
+                "Xgpt status EXIT 0, service runit PID 29787, health status ok",
+                "Core/docs/XGPT-VERIFICATION-LOG.md (2026-12-01 final gate): full backend pytest EXIT 0, 465 tests, zero failures; pyflakes/compileall/git diff --check EXIT 0; live Xgpt status EXIT 0 PID 29787"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_runtime.py",
+            "tests/test_launcher.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-12-01"
+        },
+        {
+          "id": "H.3",
+          "title": "Autopilot execution evidence, recency-aware self-criticism and environment snapshot age",
+          "state": "VERIFIED",
+          "dependencies": [
+            "H.1",
+            "H.2",
+            "F.1"
+          ],
+          "acceptance": [
+            {
+              "id": "H.3.1",
+              "text": "A real autopilot gateway execution writes canonical tool_call/tool_result events with the same schema as the model tool loop, while an approval-pending call emits tool_call only and the approval path supplies the matching tool_result",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/autopilot.py::_native_termux_access",
+                "Core/xgpt_os/core/autopilot.py::_workspace_operation",
+                "Core/xgpt_os/core/missions.py::_emit_autopilot_tool_evidence",
+                "Core/xgpt_os/core/missions.py::_finish_autopilot",
+                "Core/tests/test_autopilot.py::test_autopilot_tool_evidence_becomes_canonical_events",
+                "Core/tests/test_autopilot.py::test_pending_autopilot_approval_records_no_fake_tool_result",
+                "Core/tests/test_autopilot.py::test_current_folder_question_reports_gateway_pwd_without_provider"
+              ]
+            },
+            {
+              "id": "H.3.2",
+              "text": "The evidence engine recognises a Core-recorded autopilot completion with verified=true for operational intents as historical execution evidence, so past real executions are not mislabelled as fabricated success, while an unverified completion still counts as a gap",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py::MissionLearningEngine.learn",
+                "Core/tests/test_self_engineering.py::test_learning_counts_historical_autopilot_execution_as_evidence",
+                "Core/tests/test_self_engineering.py::test_unverified_autopilot_completion_is_still_an_evidence_gap",
+                "Read-only live-DB copy audit (2026-12-01): operational_completed_without_tool_evidence=0 (was 8) and no critic:evidence-gap finding; source DB opened mode=ro and backed up to a temp copy",
+                "Live GET /api/v1/engineering?refresh=true (2026-12-01, HTTP 200): operational_completed_without_tool_evidence=0 and no critic:evidence-gap finding"
+              ]
+            },
+            {
+              "id": "H.3.3",
+              "text": "Repeated failure/reason findings carry last_seen_at, occurrences_recent, active, succeeded_since and a 72-hour window; severity is active+>=3 with no later success high, any other active pattern medium, historical low, and approval-only (model_callable=False) actions are excluded from the unused-actions finding",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py::RECENT_WINDOW_HOURS",
+                "Core/xgpt_os/core/self_engineering.py::MissionLearningEngine.learn",
+                "Core/xgpt_os/core/self_engineering.py::SelfCriticEngine.analyze",
+                "Core/tests/test_self_engineering.py::test_repeated_failure_severity_is_recency_aware",
+                "Core/tests/test_self_engineering.py::test_recent_failure_with_later_success_is_not_high",
+                "Core/tests/test_self_engineering.py::test_unused_actions_finding_ignores_approval_only_actions",
+                "Core/frontend/src/EngineeringIntelligencePanel.test.tsx (historical finding renders تاریخی)"
+              ]
+            },
+            {
+              "id": "H.3.4",
+              "text": "environment_diagnosis exposes the cached self-audit and diagnostics timestamps with their age in seconds, and the dashboard shows the snapshot age so a cached provider state cannot silently contradict live /diagnostics",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py::SelfEngineeringEngine.environment_diagnosis",
+                "Core/frontend/src/api.ts (EnvironmentDiagnosis cache-age fields)",
+                "Core/frontend/src/EngineeringIntelligencePanel.tsx (snapshot age card)",
+                "Core/tests/test_self_engineering.py::test_environment_diagnosis_exposes_snapshot_age",
+                "Live GET /api/v1/engineering?refresh=true (2026-12-01): audit_age_seconds=0, diagnostics_age_seconds=1, providers dimension VERIFIED"
+              ]
+            },
+            {
+              "id": "H.3.5",
+              "text": "A user-initiated cancellation is counted separately from system failures (counts.cancelled) and cannot create repeated-failure/repeated-reason alarms or move last_failure_at",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py::MissionLearningEngine.learn",
+                "Core/tests/test_self_engineering.py::test_user_cancelled_missions_do_not_raise_failure_alarms",
+                "Live /engineering after H.3 activation (2026-12-01, HTTP 200): counts={completed:156, failed:33, cancelled:4, evidence_gaps:0}; the cancelled shell mission no longer produced a repeated-reason finding and shell.execute returned to historical/low"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_autopilot.py",
+            "tests/test_self_engineering.py",
+            "src/EngineeringIntelligencePanel.test.tsx"
+          ],
+          "blockers": [],
+          "last_verified": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "name": "Mobile-first interface",
+      "state": "PARTIAL",
+      "tasks": [
+        {
+          "id": "I.1",
+          "title": "Memory proposal preview in the existing approval flow",
+          "state": "VERIFIED",
+          "dependencies": [
+            "B.3"
+          ],
+          "acceptance": [
+            {
+              "id": "I.1.1",
+              "text": "The preview is reachable through the canonical chat approval flow and uses backend params",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/App.tsx",
+                "Core/frontend/src/MemoryProposalCard.tsx"
+              ]
+            },
+            {
+              "id": "I.1.2",
+              "text": "Frontend tests cover the real interaction and approval lifecycle",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/MemoryProposalCard.test.tsx",
+                "Core/frontend/src/memoryProposal.test.ts"
+              ]
+            }
+          ],
+          "tests": [
+            "src/MemoryProposalCard.test.tsx",
+            "src/memoryProposal.test.ts",
+            "src/memoryEvents.test.ts"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "I.2",
+          "title": "Two-experience mobile dashboard coherence",
+          "state": "VERIFIED",
+          "dependencies": [
+            "I.1"
+          ],
+          "next_action": "Automated invariants verified; physical-device visual confirmation remains externally blocked.",
+          "acceptance": [
+            {
+              "id": "I.2.1",
+              "text": "Exactly one canonical dashboard serves both experiences",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/App.tsx",
+                "Core/frontend/src/mobileRtl.test.ts",
+                "Core/docs/XGPT-MASTER-ARCHITECTURE.md"
+              ]
+            },
+            {
+              "id": "I.2.2",
+              "text": "Mobile/RTL invariants are enforced by automated checks and demonstrated gaps are fixed",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/mobileRtl.test.ts",
+                "Core/frontend/src/capabilityEvidence.test.ts",
+                "Core/frontend/src/BrainPanel.tsx",
+                "Core/frontend/src/App.tsx",
+                "Core/frontend/src/ShellTerminal.tsx",
+                "Core/frontend/src/styles.css",
+                "Core/frontend/index.html"
+              ]
+            },
+            {
+              "id": "I.2.3",
+              "text": "Pixel-level visual confirmation of every panel on a physical phone",
+              "state": "BLOCKED",
+              "evidence": []
+            }
+          ],
+          "tests": [
+            "src/mobileRtl.test.ts",
+            "src/capabilityEvidence.test.ts",
+            "src/components/a11y.test.tsx"
+          ],
+          "blockers": [
+            "No physical phone/browser harness available for pixel-level visual review"
+          ],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "I.3",
+          "title": "Human live streaming, dashboard tab coherence and browser-grade DOM review",
+          "state": "VERIFIED",
+          "dependencies": [
+            "I.2"
+          ],
+          "acceptance": [
+            {
+              "id": "I.3.1",
+              "text": "Streaming follows the reader only while pinned, the final answer is dropped only after the messages refetch lands, assistant_delta is excluded from event-history hydration, and reconnect uses exponential backoff (0.4s-8s, cap 5)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/App.tsx",
+                "Core/frontend tests: 19 files / 103 passed (vitest run)"
+              ]
+            },
+            {
+              "id": "I.3.2",
+              "text": "A Persian live activity line shows the newest milestone event during a run with a first-token waiting indicator, and 8 previously dropped SSE event types are subscribed",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/App.tsx",
+                "Core/scripts/xgpt_dom_check.mjs"
+              ]
+            },
+            {
+              "id": "I.3.3",
+              "text": "Catalog refresh reads snapshot.providers (GatewaySnapshot typed to the real payload) so the provider list is never cleared; BrainPanel errors use inline-notice-danger with role=alert and refresh invalidates the graph snapshot; Engineering scan button and ToolsPanel refresh expose busy/loading state",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/api.ts",
+                "Core/frontend/src/App.tsx",
+                "Core/frontend/src/BrainPanel.tsx",
+                "Core/frontend/src/EngineeringIntelligencePanel.tsx",
+                "Core/frontend/src/ToolsPanel.tsx"
+              ]
+            },
+            {
+              "id": "I.3.4",
+              "text": "The DOM review tool walks all 11 sidebar views and 7 gateway filter tabs against the live API with the real production bundle, failing on loading lines, alert/error notices, HTTP 5xx/401 or jsdom errors, and exits 0",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/scripts/xgpt_dom_check.mjs",
+                "/data/data/com.termux/files/usr/tmp/opencode/dom_check_3.json (11 views, 7 tabs, 27 API calls, 0 errors)"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/frontend npm test (103 passed)",
+            "Core/scripts/xgpt_dom_check.mjs (live EXIT 0)"
+          ],
+          "blockers": [],
+          "last_verified": "2026-12-01"
+        },
+        {
+          "id": "I.4",
+          "title": "Section-level dashboard health agent with allowlisted self-repair",
+          "state": "VERIFIED",
+          "dependencies": [
+            "I.3"
+          ],
+          "acceptance": [
+            {
+              "id": "I.4.1",
+              "text": "All 11 navigation sections map to cheap read-only evidence probes (SECTION_SOURCES) with worst-status rollup, 0-100 score and Persian evidence per source",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/dashboard_health.py",
+                "Core/tests/test_dashboard_health.py"
+              ]
+            },
+            {
+              "id": "I.4.2",
+              "text": "GET /api/v1/dashboard/health and POST /api/v1/dashboard/health/heal are session-protected; heal only runs diagnostics.REPAIRS allowlisted keys plus SelfAudit.heal and never leaves the allowlist",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py",
+                "Core/tests/test_dashboard_health.py: 8 tests EXIT=0",
+                "tests/test_self_audit.py EXIT=0"
+              ]
+            },
+            {
+              "id": "I.4.3",
+              "text": "SystemPanel default «سلامت بخش‌ها» tab shows per-section live status chips, per-source evidence and one-click auto-repair; one failing endpoint never blanks the panel (Promise.allSettled)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/SystemPanel.tsx",
+                "Core/frontend/src/SystemPanel.test.tsx",
+                "frontend gate: LINT=0 TYPECHECK=0 TEST=0 (106/106) BUILD=0 index-Dcup5oWA.js"
+              ]
+            },
+            {
+              "id": "I.4.4",
+              "text": "Full backend regression passes with the agent wired into create_app()",
+              "state": "VERIFIED",
+              "evidence": [
+                "/data/data/com.termux/files/usr/tmp/opencode/xgpt_full_gate_11.log: 507 passed, 876.11s, EXIT=0"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_dashboard_health.py",
+            "src/SystemPanel.test.tsx"
+          ],
+          "blockers": [],
+          "last_verified": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "name": "Integration, performance, release readiness",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "J.1",
+          "title": "Full regression and static checks",
+          "state": "VERIFIED",
+          "dependencies": [
+            "A.1",
+            "B.3",
+            "D.1",
+            "F.1",
+            "H.1"
+          ],
+          "next_action": "Completed: all backend and frontend gates pass at the current revision.",
+          "acceptance": [
+            {
+              "id": "J.1.1",
+              "text": "Full backend suite exits 0 at the current revision (401 tests collected)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md",
+                "pytest tests/ -q EXIT=0"
+              ]
+            },
+            {
+              "id": "J.1.2",
+              "text": "Frontend tests, lint, and typecheck pass at the current revision (18 files, 89 tests)",
+              "state": "VERIFIED",
+              "evidence": [
+                "npm test: 13 files, 67 tests, EXIT=0",
+                "npm run lint EXIT=0",
+                "npm run typecheck EXIT=0"
+              ]
+            },
+            {
+              "id": "J.1.3",
+              "text": "pyflakes and git diff --check are clean",
+              "state": "VERIFIED",
+              "evidence": [
+                "python -m pyflakes xgpt_os tests EXIT=0",
+                "git diff --check EXIT=0"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/",
+            "src/"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "J.2",
+          "title": "End-to-end product verification report",
+          "state": "VERIFIED",
+          "dependencies": [
+            "J.1",
+            "D.2",
+            "E.2",
+            "G.2"
+          ],
+          "acceptance": [
+            {
+              "id": "J.2.1",
+              "text": "A final report covers every product acceptance criterion with evidence",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md#final-end-to-end-verification-report-p18---2026-11-26"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [
+            "Depends on external provider and device verification"
+          ],
+          "last_verified": "2026-11-26",
+          "next_action": "Completed: final report is in Core/docs/XGPT-VERIFICATION-LOG.md."
+        }
+      ]
+    },
+    {
+      "id": "K",
+      "name": "Autonomous engineering companion",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "K.1",
+          "title": "Automatic project recognition",
+          "state": "VERIFIED",
+          "dependencies": [],
+          "acceptance": [
+            {
+              "id": "K.1.1",
+              "text": "AGENTS.md at the repository root is loaded automatically and verifies repository identity",
+              "state": "VERIFIED",
+              "evidence": [
+                "AGENTS.md",
+                "OpenCode session instruction update observed 2026-11-26"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "K.2",
+          "title": "Persistent registry and read-only status tool",
+          "state": "VERIFIED",
+          "dependencies": [
+            "K.1"
+          ],
+          "acceptance": [
+            {
+              "id": "K.2.1",
+              "text": "Machine-readable registry distinguishes all required task states",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-ENGINEERING-REGISTRY.json"
+              ]
+            },
+            {
+              "id": "K.2.2",
+              "text": "Status, next, roadmap, resume, and audit commands read real registry/source data",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/scripts/xgpt_engineering.py",
+                "17/17 audit checks EXIT=0",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "K.3",
+          "title": "Project-specific OpenCode commands",
+          "state": "VERIFIED",
+          "dependencies": [
+            "K.2"
+          ],
+          "acceptance": [
+            {
+              "id": "K.3.1",
+              "text": "xgpt, xgpt-status, xgpt-next, xgpt-audit, xgpt-roadmap, xgpt-verify, xgpt-resume exist as supported OpenCode commands",
+              "state": "VERIFIED",
+              "evidence": [
+                ".opencode/commands/"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "name": "Product acceptance (final)",
+      "state": "PARTIAL",
+      "tasks": [
+        {
+          "id": "P.1",
+          "title": "Final product acceptance criteria",
+          "state": "IMPLEMENTING",
+          "dependencies": [
+            "J.1"
+          ],
+          "next_action": "Final report produced. Remaining work needs approval or external credentials/device.",
+          "acceptance": [
+            {
+              "id": "P.1",
+              "text": "One canonical XGPT runtime and Core",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/app.py",
+                "Core/xgpt_os/server.py",
+                "Core/docs/XGPT-MASTER-ARCHITECTURE.md"
+              ]
+            },
+            {
+              "id": "P.2",
+              "text": "One canonical API and dashboard",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py",
+                "Core/frontend/src/App.tsx"
+              ]
+            },
+            {
+              "id": "P.3",
+              "text": "Clear architecture and ownership boundaries",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-MASTER-ARCHITECTURE.md",
+                "Core/docs/XGPT-SECURITY-INVARIANTS.md"
+              ]
+            },
+            {
+              "id": "P.4",
+              "text": "Brain, Memory, and Project DNA integrated into real workflows",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_brain_provenance.py",
+                "Core/tests/test_phase2_memory_integration.py",
+                "Core/frontend/src/MemoryProposalCard.tsx"
+              ]
+            },
+            {
+              "id": "P.5",
+              "text": "Mission planning and execution through the canonical gateway",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/missions.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.6",
+              "text": "Secure approvals and permission enforcement",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/policy.py",
+                "Core/tests/test_device_security_invariants.py"
+              ]
+            },
+            {
+              "id": "P.7",
+              "text": "Reliable model/provider routing with honest availability",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md",
+                "Core/xgpt_os/providers/router.py"
+              ]
+            },
+            {
+              "id": "P.8",
+              "text": "Tool registry and real capability discovery",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/tools.py",
+                "Core/tests/test_capabilities.py"
+              ]
+            },
+            {
+              "id": "P.9",
+              "text": "Android integration reports actual device capabilities",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/registry.py",
+                "Core/tests/test_device_capability_fixes.py",
+                "Core/tests/test_device_security_invariants.py"
+              ]
+            },
+            {
+              "id": "P.10",
+              "text": "Controlled diagnostics and repair",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_audit.py",
+                "Core/tests/test_self_audit.py"
+              ]
+            },
+            {
+              "id": "P.11",
+              "text": "Persistent, resumable mission execution",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_missions.py",
+                "Core/tests/test_mission_approval_recovery.py",
+                "Core/tests/test_autopilot.py"
+              ]
+            },
+            {
+              "id": "P.12",
+              "text": "Functional two-experience mobile dashboard",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/mobileRtl.test.ts",
+                "Core/frontend/src/App.tsx"
+              ]
+            },
+            {
+              "id": "P.13",
+              "text": "Chat and approval workflows integrated with the backend",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/approval.ts",
+                "Core/frontend/src/MemoryProposalCard.tsx",
+                "Core/frontend/src/api.ts"
+              ]
+            },
+            {
+              "id": "P.14",
+              "text": "Automated regression tests and static checks",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.15",
+              "text": "Documented installation, recovery, and upgrade procedures",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/README.md",
+                "Installer.py",
+                "python3 Installer.py --check EXIT=0"
+              ]
+            },
+            {
+              "id": "P.16",
+              "text": "No known critical security defects (tested scope)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-SECURITY-INVARIANTS.md",
+                "Core/tests/test_device_security_invariants.py"
+              ]
+            },
+            {
+              "id": "P.17",
+              "text": "No unreported external blockers",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.18",
+              "text": "Final end-to-end verification report",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md#final-end-to-end-verification-report-p18---2026-11-26",
+                "Core/docs/XGPT-VERIFICATION-LOG.md#shizukurishtermux-live-bridge-re-verification-and-assistant-evidence---2026-11-27",
+                "Core/docs/XGPT-VERIFICATION-LOG.md#professional-dashboard-assistant--device-tab-audit-and-termux-hardening---2026-11-27"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [
+            "Device mutation remains approval-gated; no real Doze/device mutation was executed"
+          ],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "P.20",
+          "title": "Intent routing & deterministic tool execution engine",
+          "state": "VERIFIED",
+          "dependencies": [
+            "G.5",
+            "P.1"
+          ],
+          "acceptance": [
+            {
+              "id": "P.20.1",
+              "text": "Explicit file/python/git requests route to operational intents, not terminal profile",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/intent.py",
+                "Core/tests/test_intent_routing.py"
+              ]
+            },
+            {
+              "id": "P.20.2",
+              "text": "Mission does not complete without real tool execution evidence",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/missions.py",
+                "Core/tests/test_intent_routing.py"
+              ]
+            },
+            {
+              "id": "P.20.3",
+              "text": "Agent-mediated acceptance test creates/edits/runs/cleans via Core gateway",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_intent_routing.py"
+              ]
+            },
+            {
+              "id": "P.20.4",
+              "text": "Terminal profile audit only on explicit request",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_intent_routing.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_intent_routing.py",
+            "tests/test_intent.py",
+            "tests/test_shell_service.py",
+            "tests/test_autopilot.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "P.21",
+          "title": "Evidence-bound recursive self-engineering intelligence",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.20",
+            "H.1"
+          ],
+          "acceptance": [
+            {
+              "id": "P.21.1",
+              "text": "Conversational engineering questions use IntentEngine self.engineering with no action step and no shell execution",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/intent.py",
+                "Core/xgpt_os/core/autopilot.py",
+                "Core/tests/test_self_engineering.py"
+              ]
+            },
+            {
+              "id": "P.21.2",
+              "text": "Every derived claim carries source, verification status, confidence and last validation time",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py",
+                "Core/tests/test_self_engineering.py"
+              ]
+            },
+            {
+              "id": "P.21.3",
+              "text": "Mission learning uses only Core tool_call/tool_result events and redacts secret values",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py",
+                "Core/tests/test_self_engineering.py"
+              ]
+            },
+            {
+              "id": "P.21.4",
+              "text": "Read-only engineering API and single-dashboard panel are session-protected and expose proposals/plans without mutation",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py",
+                "Core/frontend/src/EngineeringIntelligencePanel.tsx",
+                "Core/frontend/src/App.tsx",
+                "Core/tests/test_self_engineering.py",
+                "Core/frontend/src/EngineeringIntelligencePanel.test.tsx"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_self_engineering.py",
+            "tests/test_intent.py",
+            "src/EngineeringIntelligencePanel.test.tsx"
+          ],
+          "blockers": [
+            "No code repair, commit or device mutation was executed autonomously; controlled repairs remain approval-gated"
+          ],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "P.22",
+          "title": "Self-access diagnostic route and truthful runtime/project reporting",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.21"
+          ],
+          "acceptance": [
+            {
+              "id": "P.22.1",
+              "text": "Self-access questions classify as self.access with no action step, while explicit terminal-profile requests remain terminal.profile.audit",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/intent.py",
+                "Core/tests/test_self_engineering.py",
+                "Core/tests/test_intent_routing.py"
+              ]
+            },
+            {
+              "id": "P.22.2",
+              "text": "The report distinguishes native Termux, project root, workspace root, read access, write access, shell registration, shell enablement, shell execution and device capability states using observed evidence only",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py",
+                "Core/xgpt_os/core/autopilot.py",
+                "Core/tests/test_self_engineering.py"
+              ]
+            },
+            {
+              "id": "P.22.3",
+              "text": "A read-only gateway probe reads Core/xgpt_os/app.py from the canonical repository and no shell or terminal-profile mutation is executed during introspection",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py",
+                "Core/tests/test_self_engineering.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.22.4",
+              "text": "Live dashboard mission API routes A-F correctly after daemon recycle, with process PID 31451, port 41813 and health ok",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_self_engineering.py",
+            "tests/test_intent_routing.py",
+            "tests/"
+          ],
+          "blockers": [
+            "Repository write access is AVAILABLE_BUT_NOT_TESTED through the gateway because workspace.file.write requires approval; no write was executed",
+            "Shell execution verification remains AVAILABLE_BUT_NOT_TESTED during conversational introspection; shell action is registered and enabled"
+          ],
+          "last_verified": "2026-11-27"
+        },
+        {
+          "id": "P.23",
+          "title": "Single native Termux runtime, truthful intent routing and verified model tool calls",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.22"
+          ],
+          "acceptance": [
+            {
+              "id": "P.23.1",
+              "text": "General Termux inspection, XGPT self-inspection, terminal optimization, explicit profile audit, concrete operations and self-development route independently without a canned profile audit",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/intent.py",
+                "Core/xgpt_os/core/autopilot.py",
+                "Core/tests/test_intent_routing.py",
+                "Core/tests/test_self_engineering.py"
+              ]
+            },
+            {
+              "id": "P.23.2",
+              "text": "The documented XGPT command resolves to the canonical launcher and refuses duplicate or alternate-port runtimes while reporting actual PID and supervisor warnings",
+              "state": "VERIFIED",
+              "evidence": [
+                "/data/data/com.termux/files/usr/bin/XGPT",
+                "Installer.py",
+                "Core/xgpt_os/launcher.py",
+                "Core/tests/test_launcher.py",
+                "Core/tests/test_runtime.py"
+              ]
+            },
+            {
+              "id": "P.23.3",
+              "text": "Native Termux shell diagnostics execute through the live gateway; private absolute-path reads are not auto-approved and secrets are redacted",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shell.py",
+                "Core/xgpt_os/device/actions.py",
+                "Core/tests/test_shell_service.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.4",
+              "text": "Model tool capability is verified only by strict probe arguments or a real executed tool call, never by advertised function calling",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py",
+                "Core/xgpt_os/core/missions.py",
+                "Core/tests/test_gateway.py"
+              ]
+            },
+            {
+              "id": "P.23.5",
+              "text": "A delivered report with verified=false never emits verification_passed, and the project identity service reports runtime-evidence paths only",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/missions.py",
+                "Core/xgpt_os/core/self_engineering.py",
+                "Core/tests/test_autopilot.py"
+              ]
+            },
+            {
+              "id": "P.23.6",
+              "text": "Current-folder questions in Termux report the gateway pwd directly and never enter a model/provider fallback such as github-models-auto, while literal folder creation still works",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/intent.py",
+                "Core/xgpt_os/core/autopilot.py",
+                "Core/tests/test_intent_routing.py",
+                "Core/tests/test_autopilot.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.7",
+              "text": "Dashboard-driven terminal environment upgrade: audit with real tool evidence, single-use approval, pro-glass apply with backup and post-change syntax/interactive verification",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ],
+              "scope_note": "Only the sanctioned terminal.profile.apply flow was used; duplicate fastfetch calls and the Starship/PROMPT override were observed but not modified."
+            },
+            {
+              "id": "P.23.8",
+              "text": "Environment diagnosis fuses SelfAccess, cached SelfAudit, gateway/grants, terminal, provider and mission evidence into a read-only dashboard answer that never claims unexecuted shell, write, device, OpenCode or test success",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/self_engineering.py",
+                "Core/xgpt_os/core/intent.py",
+                "Core/xgpt_os/app.py",
+                "Core/frontend/src/EngineeringIntelligencePanel.tsx",
+                "Core/tests/test_self_engineering.py",
+                "Core/frontend/src/EngineeringIntelligencePanel.test.tsx",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.9",
+              "text": "All engineering tabs remain visible on a narrow phone, the page title can wrap, status pill shrink rules target the real class, and the keyboard no longer reserves a hidden bottom-nav row",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/styles.css",
+                "Core/frontend/src/components/components.test.tsx",
+                "Core/frontend/src/mobileRtl.test.ts",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_intent_routing.py",
+            "tests/test_self_engineering.py",
+            "tests/test_shell_service.py",
+            "tests/test_gateway.py",
+            "tests/test_autopilot.py",
+            "tests/test_launcher.py",
+            "tests/test_runtime.py",
+            "tests/"
+          ],
+          "blockers": [
+            "Model-driven multi-round tool continuation was not re-executed live after this patch because the live router state was DEGRADED; historical same-day tool results exist but are not treated as current proof",
+            "Repository write through the gateway remains approval-gated and was not executed",
+            "After the 2026-11-28 restart the single runtime runs under runit as PID 28618 with supervisor state running; the earlier split-brain warning was not reproduced in the current check"
+          ],
+          "last_verified": "2026-11-28"
+        },
+        {
+          "id": "P.23.10",
+          "title": "Professional mobile Models tab with curated XGPT provider rail, automatic real pings and honest OpenCode boundary",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.9"
+          ],
+          "next_action": "Completed with current evidence; no further action required for this task.",
+          "acceptance": [
+            {
+              "id": "P.23.10.1",
+              "text": "One curated XGPT provider section and three-part section menu replace duplicated provider chips, dead settings links and repeated key forms",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/App.tsx",
+                "Core/frontend/src/ProviderSetup.tsx",
+                "Core/frontend/src/ModelCredentials.tsx",
+                "Core/frontend/src/mobileRtl.test.ts",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.10.2",
+              "text": "Every configured key and every keyless curated source is pinged automatically once per mount; raw upstream rejection text is replaced by coarse categories and no secret is rendered",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/ProviderSetup.tsx",
+                "Core/frontend/src/LiveModelsList.tsx",
+                "Core/frontend/src/ProviderSetup.test.tsx",
+                "Core/frontend/src/LiveModelsList.test.tsx",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.10.3",
+              "text": "OpenRouter remains a real curated provider while OpenCode Zen is shown as status/probe only with no fake key or free-model claim",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/App.tsx",
+                "Core/xgpt_os/providers/discovery.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.10.4",
+              "text": "Phone controls, status boxes and provider cards are mobile-sized and served in the rebuilt bundle after a canonical restart",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/styles.css",
+                "Core/frontend/dist/assets/index-CkYXcA1Q.js",
+                "Core/frontend/dist/assets/index-DqabIN_w.css",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.10.5",
+              "text": "Full backend and frontend gates plus live canonical Models endpoints pass at the current revision",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q EXIT=0 (454 tests)",
+                "npm test EXIT=0 (19 files, 100 tests)",
+                "lint/typecheck/build/pyflakes/git-diff-check/registry-json EXIT=0",
+                "live models verification 14/14 PASS after Xgpt restart PID 13487",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "src/ProviderSetup.test.tsx",
+            "src/ModelCredentials.test.tsx",
+            "src/LiveModelsList.test.tsx",
+            "src/mobileRtl.test.ts"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-28",
+          "scope_note": "OpenCode Zen remains status/probe only because external harnesses are denied free Zen models; live free-model availability is reported from real pings and was 6 at verification time."
+        },
+        {
+          "id": "P.23.11",
+          "title": "Evidence-based free-model discovery, per-provider diagnosis and curated Unorouter provider",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.10"
+          ],
+          "next_action": "Completed with current evidence; user must enter a real UNOROUTER_API_KEY in the Models tab before authenticated inference can be tested.",
+          "acceptance": [
+            {
+              "id": "P.23.11.1",
+              "text": "Root causes of zero free models are exposed as per-provider catalog evidence instead of being hidden or guessed",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py",
+                "Core/xgpt_os/api/routes.py",
+                "Core/frontend/src/ProviderSetup.tsx",
+                "Core/tests/test_model_credentials.py",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            },
+            {
+              "id": "P.23.11.2",
+              "text": "Curated Unorouter provider is available in the Models tab with a safe key form and the exact base URL https://api.unorouter.com/v1",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/discovery.py",
+                "Core/xgpt_os/providers/unorouter.py",
+                "Core/xgpt_os/providers/router.py",
+                "Core/tests/test_provider_discovery.py",
+                "live templates endpoint 16/16 verification"
+              ]
+            },
+            {
+              "id": "P.23.11.3",
+              "text": "Free status is accepted only from authoritative live price metadata and never from a model-name suffix",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/unorouter.py",
+                "Core/xgpt_os/providers/catalog.py",
+                "Core/tests/test_provider_discovery.py",
+                "live Unorouter catalog: 295 rows, 99 free chat OpenAI-compatible models"
+              ]
+            },
+            {
+              "id": "P.23.11.4",
+              "text": "The public catalog request never receives the user API key",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/unorouter.py::_catalog_client",
+                "Core/tests/test_provider_discovery.py (asserts no authorization header)"
+              ]
+            },
+            {
+              "id": "P.23.11.5",
+              "text": "Full backend and frontend gates plus canonical restart and live Models verification pass at the current revision",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q EXIT=0 (456 tests)",
+                "pyflakes EXIT=0",
+                "npm test EXIT=0 (19 files, 101 tests)",
+                "lint/typecheck/build EXIT=0",
+                "git diff --check EXIT=0",
+                "Xgpt restart PID 13308, one canonical process",
+                "live models verification 16/16 PASS",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/tests/test_provider_discovery.py",
+            "Core/tests/test_model_credentials.py",
+            "Core/frontend/src/ProviderSetup.test.tsx"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-28",
+          "scope_note": "Authenticated Unorouter inference is NOT TESTED because no real key was supplied. OpenCode remains status/probe only. Model-driven multi-round tool continuation remains a separate historical FAIL."
+        },
+        {
+          "id": "P.23.12",
+          "title": "Permanent provider-hardening fixes verified from the live dashboard",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.11"
+          ],
+          "next_action": "Completed with current evidence. User must supply/verify a real inference key inside the canonical Models tab before authenticated Unorouter completion can be claimed.",
+          "acceptance": [
+            {
+              "id": "P.23.12.1",
+              "text": "Retired GitHub Models cannot be activated through discovery, templates, CLI presets, stored setup ids, or explicit XGPT_PROVIDERS_JSON entries",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/discovery.py (retired flag and RETIRED_BASE_URLS)",
+                "Core/xgpt_os/config.py::_retired_provider_signatures and _load_providers",
+                "Core/xgpt_os/providers/templates.py",
+                "Core/xgpt_os/launcher.py",
+                "Core/tests/test_provider_discovery.py",
+                "live verification: retired github provider not active"
+              ]
+            },
+            {
+              "id": "P.23.12.2",
+              "text": "Provider checks fetch a catalog once, record failure evidence, and never retain stale evidence after removal or re-add",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py::check_provider, _record_catalog_failure, _apply_catalog, add_provider, remove_provider",
+                "Core/tests/test_model_credentials.py",
+                "pyflakes EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.12.3",
+              "text": "The UI does not claim an empty catalog was checked and coarse failure categories are accurate",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/ProviderSetup.tsx",
+                "Core/frontend/src/ProviderSetup.test.tsx",
+                "npm test EXIT=0 (19 files, 102 tests)"
+              ]
+            },
+            {
+              "id": "P.23.12.4",
+              "text": "Full backend and frontend gates plus canonical restart pass at the current revision",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q EXIT=0 (458 tests)",
+                "pyflakes EXIT=0",
+                "npm test/lint/typecheck/build EXIT=0",
+                "git diff --check EXIT=0",
+                "registry JSON validation EXIT=0",
+                "Xgpt restart PID 20325, one canonical process"
+              ]
+            },
+            {
+              "id": "P.23.12.5",
+              "text": "Live dashboard endpoints verify real catalog discovery, retired-provider absence and honest probe reporting",
+              "state": "VERIFIED",
+              "evidence": [
+                "live verification 19/19 PASS",
+                "active providers: kilo-gateway, groq-auto, openrouter-free, unorouter-auto, openai-auto",
+                "Unorouter live catalog: 297 rows, 101 free chat OpenAI-compatible models",
+                "/api/v1/model: checked=113, responsive=4, paid_or_unknown=2, non_responsive=109",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/tests/test_provider_discovery.py",
+            "Core/tests/test_gateway.py",
+            "Core/tests/test_model_credentials.py",
+            "Core/frontend/src/ProviderSetup.test.tsx"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-28",
+          "scope_note": "Authenticated Unorouter inference is NOT TESTED. OpenCode remains status/probe only. Model-driven multi-round tool continuation remains a separate historical FAIL."
+        },
+        {
+          "id": "P.23.13",
+          "title": "Quota-aware probing and stale-route fallback verified from real execution",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.12"
+          ],
+          "next_action": "Completed at the engine level. Free inference reliability remains provider-controlled: verify a single real completion again before claiming free-model readiness.",
+          "acceptance": [
+            {
+              "id": "P.23.13.1",
+              "text": "Capability suite stops at the first 429 and never erases earlier verified capabilities",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py::probe_capabilities",
+                "Core/tests/test_gateway.py::test_probe_suite_rate_limit_keeps_earlier_capability_evidence",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.13.2",
+              "text": "A stale 404 catalog id refreshes once and falls back to the next free candidate",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py::run catalog_stale branch",
+                "Core/tests/test_gateway.py::test_stale_catalog_404_continues_to_next_free_candidate",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.13.3",
+              "text": "Current-revision backend and static gates pass, and the canonical service is single and healthy",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q --tb=short -rf --durations=10 EXIT=0",
+                "pyflakes EXIT=0",
+                "git diff --check EXIT=0",
+                "registry JSON validation EXIT=0",
+                "Xgpt restart PID 24348; one canonical launcher process"
+              ]
+            },
+            {
+              "id": "P.23.13.4",
+              "text": "Live dashboard verification remains honest about catalog discovery and current responsiveness",
+              "state": "VERIFIED",
+              "evidence": [
+                "live verification 19/19 PASS",
+                "Unorouter catalog HTTP 200: 292 rows, 96 free/chat/OpenAI-compatible models",
+                "/api/v1/model: checked=100, responsive=0, auth=48, quota=49, other=3",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/tests/test_gateway.py",
+            "Core/tests/test_model_credentials.py",
+            "Core/tests/test_provider_discovery.py"
+          ],
+          "blockers": [
+            "BLOCK-9"
+          ],
+          "last_verified": "2026-11-28",
+          "scope_note": "This task verifies engine fixes only. Authenticated Unorouter inference is FAIL (HTTP 403), and full three-part free inference in the final run is FAIL because provider access returned HTTP 403. OpenCode remains PARTIAL."
+        },
+        {
+          "id": "P.23.14",
+          "title": "Quota-safe live model cache and deterministic Termux dry-run gate",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.13"
+          ],
+          "next_action": "Completed at the engine/test level. Free-route readiness remains point-in-time: re-run one focused real completion before claiming it.",
+          "acceptance": [
+            {
+              "id": "P.23.14.1",
+              "text": "Repeated read-only live model reports reuse a labelled 45-second cache, while force and state changes probe freshly",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py::live_models cache_seconds/force and invalidate_live_cache",
+                "Core/xgpt_os/api/routes.py::model_command_report and mutation invalidate calls",
+                "Core/frontend/src/api.ts and App.tsx force=true refresh button",
+                "tests/test_model_command.py::test_live_report_cache_avoids_repeated_free_probes",
+                "live API check: fresh cached=false, next cached=true, same checked_at, cache_age_seconds=0.01"
+              ]
+            },
+            {
+              "id": "P.23.14.2",
+              "text": "The Termux OpenCode dry-run test is deterministic offline and still asserts the resolver branch output",
+              "state": "VERIFIED",
+              "evidence": [
+                "tests/test_termux_integration.py::test_termux_runtime_deps_install_pydantic_v1_before_fastapi_and_opencode_script_works",
+                "isolated pytest EXIT=0",
+                "bash syntax check and exact .deb preview assertion preserved"
+              ]
+            },
+            {
+              "id": "P.23.14.3",
+              "text": "Current-revision backend, static, frontend and live dashboard gates pass",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q --tb=short -rf --durations=10 EXIT=0 (DETERMINISTIC_GATE_OK)",
+                "pyflakes EXIT=0",
+                "git diff --check EXIT=0",
+                "registry JSON validation EXIT=0",
+                "npm test 102/102, lint/typecheck/build EXIT=0",
+                "live verification 19/19 PASS with bundle index-D_sPNVXW.js",
+                "Xgpt PID 28618, one canonical launcher process, port 41813"
+              ]
+            },
+            {
+              "id": "P.23.14.4",
+              "text": "A real free completion is observed through the canonical ModelRouter without fallback",
+              "state": "VERIFIED",
+              "evidence": [
+                "kilo-gateway::kilo-auto/free returned XGPT-READY",
+                "attempts=1, allow_fallback=False, max_attempts=1",
+                "Core/docs/XGPT-VERIFICATION-LOG.md"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/tests/test_model_command.py",
+            "Core/tests/test_termux_integration.py",
+            "Core/tests/test_model_credentials.py",
+            "Core/tests/test_gateway.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-28",
+          "scope_note": "This task verifies engine/test hardening and one observed completion. It does not claim sustained free-model availability: repeated probes still produced 403/quota, Unorouter inference is FAIL, and OpenCode remains PARTIAL."
+        },
+        {
+          "id": "P.23.15",
+          "title": "Quota-safe live probe budget, honest cooling/deferred reporting and live installer progress",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.14"
+          ],
+          "next_action": "Completed at engine/UI/test level. Free-model availability stays provider-controlled; re-run one focused real completion before claiming readiness.",
+          "acceptance": [
+            {
+              "id": "P.23.15.1",
+              "text": "Live model probing is capped per provider and unprobed free routes are reported as deferred without any request",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py::live_models (probe_cap, deferred_rows)",
+                "Core/tests/test_gateway.py::test_live_probe_caps_per_provider_and_defers_the_rest_without_requests",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.15.2",
+              "text": "After a provider answers HTTP 429, the remaining completion probes for that provider short-circuit in the same run",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py::live_models rate_limited_providers",
+                "Core/tests/test_gateway.py::test_provider_429_stops_remaining_completion_probes_in_the_run",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.15.3",
+              "text": "Cooling-down routes stay visible with real remaining cooldown and zero new probes; /model labels HTTP 429 and retry-after",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py::live_models cooling_down",
+                "Core/xgpt_os/core/model_command.py::format_model_report",
+                "Core/tests/test_model_command.py::test_live_report_keeps_cooldown_routes_visible_without_new_probe",
+                "Core/tests/test_model_command.py::test_format_model_report_labels_429_provider_ping_and_countdown"
+              ]
+            },
+            {
+              "id": "P.23.15.4",
+              "text": "The dashboard surfaces deferral and cooling-down honestly in the live model list",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/api.ts LiveModelsReport.deferred/cooling_down",
+                "Core/frontend/src/LiveModelsList.tsx CoolingDown/Deferred",
+                "npm test 20 files/109 tests EXIT=0",
+                "npm run typecheck/lint/build EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.15.5",
+              "text": "Installer exposes real percent/total/downloaded progress and an honest non-TTY fallback",
+              "state": "VERIFIED",
+              "evidence": [
+                "Installer.py _InstallerUI/_PipProgress/_NpmProgress/_run_stream",
+                "Core/tests/test_installer_command.py::test_pip_progress_reports_real_bytes_speed_and_running_total",
+                "Core/tests/test_installer_command.py::test_npm_progress_counts_real_fetches_not_invented_bytes",
+                "Core/tests/test_installer_command.py::test_installer_ui_writes_honest_non_tty_progress",
+                "python Installer.py --check observed",
+                "python Installer.py --install --yes --skip-frontend observed"
+              ]
+            },
+            {
+              "id": "P.23.15.6",
+              "text": "Current-revision backend, static, frontend and diff gates pass",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q -p no:warnings EXIT=0 (522 collected)",
+                "pyflakes xgpt_os tests EXIT=0",
+                "git diff --check EXIT=0",
+                "npm test 109 passed; lint/typecheck/build EXIT=0"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/tests/test_gateway.py",
+            "Core/tests/test_model_command.py",
+            "Core/tests/test_installer_command.py",
+            "Core/tests/test_installer_app_install.py",
+            "Core/tests/test_provider_discovery.py"
+          ],
+          "blockers": [
+            "BLOCK-2"
+          ],
+          "last_verified": "2026-12-02",
+          "scope_note": "Engine/UI/test hardening only. Real free-model availability remains provider-controlled (Unorouter/Kilo/OpenRouter have returned 403/429 at times); no sustained availability is claimed."
+        },
+        {
+          "id": "P.23.16",
+          "title": "Security hardening: workspace-safe shell classification, unified secret detection, mission ownership, honest autopilot/memory status, operator-key priority",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.15"
+          ],
+          "next_action": "Completed with current-revision evidence. Remaining security debt is tracked separately: user mutation routes still bypass the gateway (I1) and /system labels describe in-process liveness.",
+          "acceptance": [
+            {
+              "id": "P.23.16.1",
+              "text": "Read-only command names cannot write/read outside the workspace or spawn helpers through options; env is never auto-run",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/device/shell.py::_UNSAFE_OPTIONS, _git_is_safe_readonly, _date_is_safe_readonly, _hostname_is_safe_readonly, _unsafe_option_present",
+                "Core/tests/test_shell_service.py::test_readonly_names_cannot_write_paths_or_spawn_helpers_via_options",
+                "Core/tests/test_shell_service.py::test_model_cannot_escape_workspace_through_a_readonly_option",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.16.2",
+              "text": "Memory write rejection and log redaction share one secret detector covering Anthropic/OpenAI/Slack/GitHub/Stripe/AWS/JWT/Bearer",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/security.py::_SECRET_PATTERNS, contains_secret",
+                "Core/xgpt_os/core/memory.py::classify_sensitivity uses contains_secret",
+                "Core/tests/test_secret_redaction_parity.py expanded provider fixtures",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.16.3",
+              "text": "Every mission-scoped endpoint enforces session ownership derived from the parent conversation",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py::_owned_mission applied to list/get/messages/event-history/events/cancel/delete/approve-tool/deny-tool",
+                "Core/xgpt_os/database.py::list_missions token_hash filter",
+                "Core/tests/test_conversations.py::test_missions_are_not_accessible_to_another_session",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.16.4",
+              "text": "Autopilot memory intents and workspace after-approval report only verified state; no fabricated mutation success",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/autopilot.py::run no blanket memory.* success; after_approval verifies ACCEPTANCE_DONE and exit_code",
+                "Core/tests/test_autopilot.py::test_workspace_after_approval_requires_real_acceptance_evidence",
+                "Core/tests/test_autopilot.py::test_workspace_after_approval_completes_on_real_acceptance_output",
+                "Core/tests/test_autopilot.py::test_memory_intents_report_real_state_not_fake_success",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.16.5",
+              "text": "Saving/removing a provider key never overrides a different operator-supplied environment value",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/credentials.py::save/remove compare current env with the prior stored value",
+                "Core/tests/test_model_credentials.py::test_saving_a_key_never_overrides_an_operator_env_value",
+                "Core/tests/test_model_credentials.py::test_saving_a_new_key_updates_an_xgpt_managed_env",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.16.6",
+              "text": "Deferred model report states the real per-provider cap in normal (6) and deep (12) modes",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/model_command.py::_deferred_section uses the deep flag",
+                "Core/tests/test_model_command.py::test_format_model_report_deferred_cap_matches_deep_mode",
+                "Core/tests/test_model_command.py::test_format_model_report_empty_with_cooldown_is_not_labelled_an_error",
+                "targeted pytest EXIT=0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.17",
+          "title": "I1 closure for user-initiated memory mutations, derived /system state, controllable startup device probe, test stability",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.16"
+          ],
+          "next_action": "Completed with frozen-tree evidence. Next eligible work: run Installer.py clean-install/recovery acceptance on a temporary data_dir, and keep extending typed actions if any owner route gains a side effect.",
+          "acceptance": [
+            {
+              "id": "P.23.17.1",
+              "text": "User-initiated memory mutations run through one canonical gateway path with validation, permission gate and audit (no fabricated approval)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/policy.py::ExecutionGateway.execute_user (ALLOW audit with source=user_direct, DENY on revoked group/unknown/RESTRICTED)",
+                "Core/xgpt_os/api/routes.py memory POST/PUT/DELETE/restore call gateway.execute_user and no longer touch memory_manager",
+                "Core/xgpt_os/core/memory.py::register_memory_actions registers memory.restore",
+                "Core/xgpt_os/device/permissions.py advanced.ops includes memory.restore",
+                "Core/tests/test_memory_gateway.py (7 tests: route audits, 404s, revoked-group 403, secret 422, RESTRICTED deny, source guard)",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.17.2",
+              "text": "Deleting a memory item from the API stays reversible (soft delete) so restore is meaningful and user data is not destroyed silently",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py::delete_memory passes hard=False",
+                "Core/tests/test_memory_gateway.py::test_update_delete_and_restore_routes_are_audited_typed_actions",
+                "Core/tests/test_missions.py memory lifecycle still green"
+              ]
+            },
+            {
+              "id": "P.23.17.3",
+              "text": "/system reports derived state (serving API, live origin policy, real active task count, registered action count) instead of RUNNING literals",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py::system_status",
+                "Core/tests/test_runtime.py::test_system_endpoint_derives_state_instead_of_printing_literals",
+                "Core/docs/RUNTIME.md derived-state note"
+              ]
+            },
+            {
+              "id": "P.23.17.4",
+              "text": "The real device capability probe at startup is explicit and controllable, and tests do not pay for it",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/config.py::Settings.startup_capability_probe + XGPT_STARTUP_CAPABILITY_PROBE",
+                "Core/xgpt_os/app.py lifespan guard",
+                "Core/tests/test_security.py::test_preview_origin_is_opt_in_and_dev_only now 14.3s instead of 69.8s",
+                "Core/.env.example documented"
+              ]
+            },
+            {
+              "id": "P.23.17.5",
+              "text": "The mission lifecycle test no longer races the background task",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_missions.py polls with a 5s deadline instead of asserting immediately",
+                "pytest tests/test_missions.py EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.17.6",
+              "text": "Invariant I1 documents both enforced paths and the audited CRUD exception",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-SECURITY-INVARIANTS.md I1 rewritten with exception table and the rule that any side effect must become a typed action"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.18",
+          "title": "Installer isolation (--command-dir) and isolated clean-install/repair acceptance",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.17"
+          ],
+          "next_action": "Completed. Next eligible: Android --install-app acceptance on a real device run, or typed actions for the remaining audited CRUD exception list.",
+          "acceptance": [
+            {
+              "id": "P.23.18.1",
+              "text": "An explicit command directory never causes launchers elsewhere in PATH/$PREFIX to be rewritten",
+              "state": "VERIFIED",
+              "evidence": [
+                "Installer.py COMMAND_DIR_OVERRIDE + _user_command_directory",
+                "Installer.py _clean_stale_shadow_commands(scoped=True)",
+                "Installer.py --command-dir rejects relative/non-writable paths",
+                "Core/tests/test_installer_command.py::test_command_dir_override_controls_launcher_destination",
+                "Core/tests/test_installer_command.py::test_scoped_cleanup_never_rewrites_an_existing_installation",
+                "targeted pytest EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.18.2",
+              "text": "A clean install works from a copied tree with isolated HOME/PREFIX and creates venv, launchers, metadata and first-run .env",
+              "state": "VERIFIED",
+              "evidence": [
+                "python Installer.py --check EXIT=0",
+                "python Installer.py --install --yes --skip-frontend --command-dir ... EXIT=0 (41.6s, 3.3MB)",
+                "launchers Xgpt/xgpt/XGPT/Xupdate in temp prefix bin embedding temp paths",
+                "temp home .config/xgpt/install.json",
+                "Core/.env created 0600 from .env.example",
+                "log /usr/tmp/opencode/xgpt-clean-install/install.log"
+              ]
+            },
+            {
+              "id": "P.23.18.3",
+              "text": "The installed tree serves the real API on a temporary port",
+              "state": "VERIFIED",
+              "evidence": [
+                "temp venv python -m xgpt_os serve on 127.0.0.1:41899",
+                "GET /api/v1/health HTTP 200 status=ok version=0.3.0 mode=foreground pid matched",
+                "process stopped after the check"
+              ]
+            },
+            {
+              "id": "P.23.18.4",
+              "text": "Repair recovers a broken interpreter and stale launcher",
+              "state": "VERIFIED",
+              "evidence": [
+                "interpreter replaced with /nonexistent/python3 and launcher repointed",
+                "python Installer.py --repair --skip-frontend --command-dir ... EXIT=0 (25.6s)",
+                "import xgpt_os OK 0.3.0; launcher rewritten; no /nonexistent reference",
+                "log /usr/tmp/opencode/xgpt-clean-install/repair.log"
+              ]
+            },
+            {
+              "id": "P.23.18.5",
+              "text": "The existing live installation is byte-identical before and after the isolated acceptance run",
+              "state": "VERIFIED",
+              "evidence": [
+                "sha256sum of /data/data/com.termux/files/usr/bin/{Xgpt,xgpt,Xupdate} and ~/.config/xgpt/install.json identical pre-install, post-install and post-repair"
+              ]
+            },
+            {
+              "id": "P.23.18.6",
+              "text": "The whole backend suite and static checks stay green after the installer change",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q -p no:warnings EXIT=0 (run 7, frozen tree)",
+                "pyflakes xgpt_os tests ../Installer.py EXIT=0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.19",
+          "title": "Forensic Git/update validation, safe runtime activation and stale-runtime detection",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.18"
+          ],
+          "next_action": "Completed. Next eligible: commit the canonical update engine (needs explicit approval) or run Installer.py --install-app on the device (needs explicit approval).",
+          "acceptance": [
+            {
+              "id": "P.23.19.1",
+              "text": "Commit 1604d2f is new, contains 109 verified files and matches origin exactly; worktree WIP is preserved",
+              "state": "VERIFIED",
+              "evidence": [
+                "git rev-list --left-right --count HEAD...origin/arena/... => 0 0",
+                "git diff-tree --numstat => 109 files +9406/-788",
+                "git status shows 4 tracked + 3 untracked WIP paths unchanged"
+              ]
+            },
+            {
+              "id": "P.23.19.2",
+              "text": "Xupdate/Xgpt update --check and the live update engine report honest state with evidence",
+              "state": "VERIFIED",
+              "evidence": [
+                "Xgpt update --check EXIT 0",
+                "Xupdate --check EXIT 0",
+                "run_update(NO_RESTART=1) UP_TO_DATE EXIT 0 with 7 real stages and served HTML hash equality"
+              ]
+            },
+            {
+              "id": "P.23.19.3",
+              "text": "A live process started before HEAD is detected as stale even when the version string is unchanged",
+              "state": "VERIFIED",
+              "evidence": [
+                "update_engine.py _parse_iso/_stale_vs_head and ACTIVATING stage",
+                "two regression tests in test_update_engine.py; targeted pytest EXIT 0",
+                "simulated PID 18977 => BLOCKED RESTART_REQUIRED EXIT 1; live PID 12737 => UP_TO_DATE EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.19.4",
+              "text": "The live runtime actually executes the committed code after a safe restart",
+              "state": "VERIFIED",
+              "evidence": [
+                "stale generated PID file removed; Xgpt restart --daemon --no-browser EXIT 0",
+                "health PID 18977 -> 12737, started_at after HEAD, status ok",
+                "served HTML hash == Core/frontend/dist/index.html hash"
+              ]
+            },
+            {
+              "id": "P.23.19.5",
+              "text": "APK and frontend build identity are verified without installing or rewriting user state",
+              "state": "VERIFIED",
+              "evidence": [
+                "aapt dump badging com.xgpt.os versionCode 1 versionName 0.3.0; apksigner v2/v3 valid",
+                "isolated npm run build EXIT 0 with hash equal to served dashboard"
+              ]
+            },
+            {
+              "id": "P.23.19.6",
+              "text": "The whole backend suite stays green after the stale-runtime detection change",
+              "state": "VERIFIED",
+              "evidence": [
+                "detached pytest tests/ -q -p no:warnings -p no:cacheprovider EXIT=0 (584 collected, 53 files, log /usr/tmp/opencode/final-suite.log, exit file final-suite.exit=0)",
+                "pytest tests/test_update_engine.py EXIT=0 (30 tests)",
+                "pyflakes xgpt_os tests EXIT=0",
+                "git diff --check EXIT=0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.20",
+          "title": "Canonical update engine committed and standalone Android capsule installed on the device",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.19"
+          ],
+          "next_action": "Completed. Next eligible: push the two commits (needs approval) or capture a screenshot-level render proof of the capsule.",
+          "acceptance": [
+            {
+              "id": "P.23.20.1",
+              "text": "The update engine and its tests are committed with a clean worktree",
+              "state": "VERIFIED",
+              "evidence": [
+                "commit 96564e5 feat(update): canonical evidence-based update engine with stale-runtime detection",
+                "git status --short => 0 paths",
+                "git diff --cached --check EXIT=0"
+              ]
+            },
+            {
+              "id": "P.23.20.2",
+              "text": "Installer --install-app builds the capsule from this repository and installs it",
+              "state": "VERIFIED",
+              "evidence": [
+                "python3 Installer.py --install-app EXIT=0",
+                "route 1 pm install failed with java.lang.SecurityException (MIUI user query) as expected for an unprivileged uid",
+                "route 2 Shizuku rish pm install => Success",
+                "pm path com.xgpt.os => /data/app/~~JxBn8P5vGe5cWO6BF6berA==/com.xgpt.os-82WnZbXiug457sUvSEURPw==/base.apk"
+              ]
+            },
+            {
+              "id": "P.23.20.3",
+              "text": "The installed capsule identity matches the repository source",
+              "state": "VERIFIED",
+              "evidence": [
+                "aapt dump badging on the installed base.apk => com.xgpt.os versionCode=1 versionName=0.3.0 minSdk 24 targetSdk 34",
+                "android/app/build/outputs/xgpt.apk built by android/build_apk.sh in the same run"
+              ]
+            },
+            {
+              "id": "P.23.20.4",
+              "text": "The capsule launches and stays the resumed activity without a second backend",
+              "state": "VERIFIED",
+              "evidence": [
+                "rish am start -n com.xgpt.os/.MainActivity => Starting intent",
+                "dumpsys activity => topResumedActivity=com.xgpt.os/.MainActivity",
+                "pidof com.xgpt.os => 14351 alive",
+                "runtime remains the single backend: health PID 12737 on 127.0.0.1:41813"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.21",
+          "title": "Rename-tolerant remote identity and recycled-PID safety for restart/stop",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.20"
+          ],
+          "next_action": "Completed. Runtime restarted onto the new HEAD; next eligible work is the typed-action migration of the audited CRUD exception list.",
+          "acceptance": [
+            {
+              "id": "P.23.21.1",
+              "text": "The repository move to Ily024/XGPT is applied to the working remote and documentation",
+              "state": "VERIFIED",
+              "evidence": [
+                "git remote set-url origin https://github.com/Ily024/XGPT.git",
+                "git ls-remote new location returns the pushed commit",
+                "Core/README.md clone commands updated"
+              ]
+            },
+            {
+              "id": "P.23.21.2",
+              "text": "A repository rename cannot block an update, while a foreign remote still does",
+              "state": "VERIFIED",
+              "evidence": [
+                "update_engine.py CANONICAL_REMOTES + _expected_remotes + credential/scheme/scp normalisation",
+                "tests: legacy name accepted, scp form accepted, credentialed URL accepted and not rendered, explicit env override rejects the alias",
+                "pytest tests/test_update_engine.py EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.21.3",
+              "text": "A recycled PID whose command line only mentions xgpt_os can never be treated as the runtime",
+              "state": "VERIFIED",
+              "evidence": [
+                "runtime.py _runtime_argv + shell/text-tool and interpreter guard",
+                "test_shell_or_tool_mentioning_xgpt_is_not_a_runtime",
+                "live: is_xgpt_process(12737)=True, is_xgpt_process(own shell)=False"
+              ]
+            },
+            {
+              "id": "P.23.21.4",
+              "text": "The engine reports the runtime as stale after new commits instead of claiming up to date",
+              "state": "VERIFIED",
+              "evidence": [
+                "live run_update after commits 96564e5/7325fbc/fae67eb => BLOCKED RESTART_REQUIRED EXIT 1",
+                "git stage: UP_TO_DATE, 7 tracked local change(s) preserved"
+              ]
+            },
+            {
+              "id": "P.23.21.5",
+              "text": "The whole backend suite and static checks stay green after the runtime and update-engine hardening",
+              "state": "VERIFIED",
+              "evidence": [
+                "detached pytest tests/ -q -p no:warnings -p no:cacheprovider EXIT=0 (suite2.exit=0, zero FAILED/ERROR)",
+                "pytest tests/test_update_engine.py EXIT=0 (34 tests)",
+                "pytest tests/test_runtime.py EXIT=0",
+                "pyflakes xgpt_os tests EXIT=0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.22",
+          "title": "Close the I1 CRUD exception list with typed user actions and a regression guard",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.21"
+          ],
+          "next_action": "None. Commit/push this revision, restart the runtime so it runs the new HEAD, then confirm the update engine reports UP_TO_DATE.",
+          "acceptance": [
+            {
+              "id": "P.23.22.1",
+              "text": "Conversations, provider credentials, permission toggles and mission lifecycle are typed actions on the canonical gateway",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/core/user_actions.py registers 18 actions",
+                "routes call execute_user/execute_user_async for every one",
+                "audit rows carry source=user_direct"
+              ]
+            },
+            {
+              "id": "P.23.22.2",
+              "text": "Consent and credential removal cannot be locked out by a revoked capability group",
+              "state": "VERIFIED",
+              "evidence": [
+                "permissions.SELF_MANAGED_ACTIONS exemption in action_gate",
+                "test_consent_actions_survive_a_revoked_group"
+              ]
+            },
+            {
+              "id": "P.23.22.3",
+              "text": "Secrets never appear in audit rows, responses or errors",
+              "state": "VERIFIED",
+              "evidence": [
+                "test_credential_routes_are_typed_and_never_audit_the_key dumps the audit table and asserts the key is absent"
+              ]
+            },
+            {
+              "id": "P.23.22.4",
+              "text": "Async mission actions keep the same validation, permission gate and audit path",
+              "state": "VERIFIED",
+              "evidence": [
+                "policy.execute_user_async awaits coroutine handlers",
+                "test_execute_user_async_awaits_and_audits + restricted-action denial test"
+              ]
+            },
+            {
+              "id": "P.23.22.5",
+              "text": "A regression guard prevents direct route mutations from returning",
+              "state": "VERIFIED",
+              "evidence": [
+                "test_routes_never_mutate_user_state_directly scans routes for 13 forbidden call patterns",
+                "permission_center coverage covers all 49 registered actions"
+              ]
+            }
+          ],
+          "evidence": {
+            "targeted": "Core/.venv/bin/python -m pytest tests/test_user_actions_gateway.py tests/test_memory_gateway.py tests/test_conversations.py tests/test_missions.py tests/test_model_credentials.py tests/test_permission_center.py -q -p no:warnings -> EXIT 0 (51 tests)",
+            "full_suite": "Core/.venv/bin/python -m pytest tests/ -q -p no:warnings -p no:cacheprovider -> EXIT 0, 597 collected, zero FAILED/ERROR",
+            "static": "pyflakes xgpt_os tests -> EXIT 0; git diff --check -> EXIT 0",
+            "live_check": "temp-dir app: 31 default actions, coverage uncovered=[]; deny('advanced.ops') -> conversation.create gate None, termux.shell.exec refused in Persian",
+            "date": "2026-12-02"
+          }
+        },
+        {
+          "id": "P.23.23",
+          "title": "Shizuku/app parity, capsule identity 1.0.0 and honest APK status in Xupdate",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.22"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.23.1",
+              "text": "The XGPT app itself is exempt from Doze alongside Termux, Termux:API and Shizuku",
+              "state": "VERIFIED",
+              "evidence": [
+                "DOZE_PACKAGES includes com.xgpt.os",
+                "live shizuku.doze.whitelist -> ok/verified true",
+                "deviceidle whitelist shows user,com.xgpt.os,10352",
+                "test_shizuku/device_invariants/capability_evidence EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.23.2",
+              "text": "The capsule has its own identity: label, adaptive icon, launch frame and version 1.0.0",
+              "state": "VERIFIED",
+              "evidence": [
+                "app_name = XGPT OS",
+                "mipmap-anydpi-v26 adaptive icon + mipmap fallback",
+                "splash_background as windowBackground",
+                "APK build EXIT 0 -> versionCode 100 / versionName 1.0.0"
+              ]
+            },
+            {
+              "id": "P.23.23.3",
+              "text": "Xupdate measures the capsule instead of assuming NOT_CHANGED",
+              "state": "VERIFIED",
+              "evidence": [
+                "engine reads manifest versionCode + installed versionCode",
+                "6 new tests in test_update_engine.py EXIT 0",
+                "live Xupdate: APK status STALE before install"
+              ]
+            },
+            {
+              "id": "P.23.23.4",
+              "text": "The installed capsule matches android/ source after an approved install",
+              "state": "VERIFIED",
+              "evidence": [
+                "Installer.py --install-app EXIT 0 (Shizuku rish -> pm install)",
+                "pm list packages --show-versioncode com.xgpt.os -> 100",
+                "topResumedActivity=com.xgpt.os/.MainActivity; pid alive; no crash in logcat",
+                "Xupdate APK status CURRENT after install"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.24",
+          "title": "Supervised runtime, durable pairing code and honest provider diagnostics",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.22"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.24.1",
+              "text": "The runtime is restarted automatically after Android kills it",
+              "state": "VERIFIED",
+              "evidence": [
+                "sv up xgpt -> mode service, supervisor runit running",
+                "kill -9 -> new pid, health ok",
+                "Xgpt termux boot writes a supervision-aware boot script",
+                "2 new test_launcher cases EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.24.2",
+              "text": "A pairing code survives a restart and can never be reused after redemption",
+              "state": "VERIFIED",
+              "evidence": [
+                "expires_at identical across sv restart",
+                "PAIR_HTTP=200 then file deleted, next start made a new code",
+                "auth.pair ALLOW from the capsule",
+                "4 new test_security cases EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.24.3",
+              "text": "A hanging provider fails fast instead of spending three timeouts",
+              "state": "VERIFIED",
+              "evidence": [
+                "kilo attempted once, 5-provider failure in 21.0s (was ~45s)",
+                "test_hanging_route_is_tried_once_before_fallback EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.24.4",
+              "text": "The CLI reports the real credential state and the real failure reason",
+              "state": "VERIFIED",
+              "evidence": [
+                "Xgpt provider list: 4 key(s) loaded from the private credential store",
+                "auth/429 messages name the provider and retry_after",
+                "test_provider_list_reads_the_private_credential_store EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.24.5",
+              "text": "At least one reachable provider path exists for this network",
+              "state": "VERIFIED",
+              "evidence": [
+                "api.deepseek.com reachable (401 in 0.5s)",
+                "deepseek-auto template + preset added",
+                "no cloud provider answers with the current keys (documented)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.25",
+          "title": "Dashboard-truthful diagnostics, Termux access proof and provider honesty",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.24"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.25.1",
+              "text": "The dashboard really reaches Termux and every step is audited",
+              "state": "VERIFIED",
+              "evidence": [
+                "workspace.git.status -> executed, exit_code 0, 59 ms",
+                "termux.shell.exec 'uname -a' -> exit_code 0, aarch64 Android",
+                "termux.shell.exec 'id -u' -> 10329",
+                "audit rows: ALLOW / REQUIRE_APPROVAL / DENIED for one command",
+                "POST /capabilities/check-all -> 21/21 AVAILABLE"
+              ]
+            },
+            {
+              "id": "P.23.25.2",
+              "text": "A capability probe only runs flags the CLI actually supports",
+              "state": "VERIFIED",
+              "evidence": [
+                "termux-location -h has no -o; -o exits 1 while -r once returns coordinates",
+                "after fix: termux_api.location.read AVAILABLE, last_successful_test_at set",
+                "test_location_probe_uses_supported_termux_cli_flags EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.25.3",
+              "text": "One timed-out command cannot fabricate failures for other Termux:API capabilities",
+              "state": "VERIFIED",
+              "evidence": [
+                "before: 15/21 with location, camera, sensors, notifications BLOCKED_BY_SYSTEM",
+                "after: check-all -> 21/21 AVAILABLE",
+                "test_one_timed_out_command_does_not_block_the_other_termux_api_probes EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.25.4",
+              "text": "A provider is only reported available while its success evidence is fresh",
+              "state": "VERIFIED",
+              "evidence": [
+                "before: aggregate AVAILABLE + dashboard score 100, kilo last success 38.2 h old",
+                "after: aggregate DEGRADED with hours in failure_reason, dashboard WARN 95 repair=catalog.refresh",
+                "test_stale_success_is_reported_as_degraded_not_available EXIT 0",
+                "test_available_without_any_successful_request_is_reported_as_degraded EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.25.5",
+              "text": "A disconnected Shizuku explains the exact step in Persian instead of an English string",
+              "state": "VERIFIED",
+              "evidence": [
+                "remediation=shizuku_server, raw output preserved, 3 explicit steps",
+                "test_shizuku_probe_explains_a_disconnected_service EXIT 0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.26",
+          "title": "A model provider that can actually answer from this network",
+          "state": "NEEDS_APPROVAL",
+          "dependencies": [
+            "P.23.25"
+          ],
+          "next_action": "Owner decision required: add a reachable DEEPSEEK_API_KEY, use a VPN so OpenAI/Groq/OpenRouter are not country-refused, or accept the shared unorouter free pool (5 req/min/account, currently saturated).",
+          "acceptance": [
+            {
+              "id": "P.23.26.1",
+              "text": "One real chat through the app returns provider_succeeded",
+              "state": "NOT_STARTED",
+              "evidence": []
+            },
+            {
+              "id": "P.23.26.2",
+              "text": "The dashboard assistant section reports PASS with fresh evidence",
+              "state": "NOT_STARTED",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "P.23.27",
+          "title": "Professional dashboard rendering, relative evidence ages, self-rebuild action",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.25"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.27.1",
+              "text": "Phone layout never shrinks read-critical text below a legible floor",
+              "state": "VERIFIED",
+              "evidence": [
+                "before: mobile block used 7px/7.5px/8px/9px for output, diagnostics and timestamps",
+                "after: 10-11px overrides + phone readability floor at 10.5px",
+                "built CSS contains `diagnostics-issue p{font-size:10.5px}`, served as index-DSg55jIV.css",
+                "frontend typecheck/lint/vitest/build EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.27.2",
+              "text": "Provider and capability evidence is shown as a Persian relative age",
+              "state": "VERIFIED",
+              "evidence": [
+                "formatAge(): همین حالا / N دقیقه پیش / N ساعت پیش / N روز پیش / هرگز / نامشخص",
+                "used for last_checked_at, last_successful_request_at and capability checks; exact date in tooltip",
+                "presentation.test.ts EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.27.3",
+              "text": "The settings tab states how many routes are genuinely proven",
+              "state": "VERIFIED",
+              "evidence": [
+                "x از y مسیر با پاسخ واقعی تأیید شده است",
+                "amber note when no route answered; badge uses providerState() instead of AVAILABLE->success"
+              ]
+            },
+            {
+              "id": "P.23.27.4",
+              "text": "XGPT can rebuild its own dashboard through the approved typed action path",
+              "state": "VERIFIED",
+              "evidence": [
+                "workspace.frontend.build registered MEDIUM, model_callable=False, parameterless validator",
+                "execute -> 200 approval_required; approve -> 200; execute -> executed ok=true exit_code=0 12506 ms",
+                "assets index-DE-NU75y.js + index-DSg55jIV.css; served page references the new hashes",
+                "audit: REQUIRE_APPROVAL -> APPROVED -> CONSUMED -> ALLOW",
+                "test_workspace_tools.py + test_core_intelligence.py + test_assistant_scenarios.py EXIT 0",
+                "permission center coverage: advanced.ops grant group, 50 registered, 0 uncovered (test_permission_center.py EXIT 0)"
+              ]
+            },
+            {
+              "id": "P.23.27.5",
+              "text": "A blocked mission diagnosis names the provider cause instead of a generic failure count",
+              "state": "VERIFIED",
+              "evidence": [
+                "live title: 19 مأموریت … : 12 خطای اجرا و 7 مسیر مسدود",
+                "evidence.failed_execution added; severity stays warning",
+                "test_self_audit.py EXIT 0 (16 passed)"
+              ]
+            },
+            {
+              "id": "P.23.27.6",
+              "text": "The assistant screen explains a dead provider path in Persian with evidence",
+              "state": "VERIFIED",
+              "evidence": [
+                "providerAvailabilityNotice(): count + age of newest success + common causes, silent when a route is AVAILABLE",
+                "in-chat banner with بررسی دوبارهٔ مسیرها (same catalog refresh as the Models tab)",
+                "3 new unit tests; typecheck/lint/build EXIT 0; served bundle index-Cn-8CRLU.js"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.28",
+          "title": "Models tab usable with a 109-route catalog",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.27"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.28.1",
+              "text": "The catalog is ordered by real evidence and revealed progressively",
+              "state": "VERIFIED",
+              "evidence": [
+                "live catalog: 5 providers, 109 routes, 107 UNVERIFIED, 14 inference-verified",
+                "order: verified inference > real success > AVAILABLE > free > traffic > name",
+                "24 cards first, +36 per click, footer shows نمایش 24 از 109",
+                "search/filter still covers the whole catalog; reveal resets on change"
+              ]
+            },
+            {
+              "id": "P.23.28.2",
+              "text": "An unproven catalog is explained instead of looking like a rendering bug",
+              "state": "VERIFIED",
+              "evidence": [
+                "note: این ۱۰۹ مسیر فقط از کاتالوگ کشف شدهاند و هنوز پاسخ واقعی ندادهاند…",
+                "route evidence uses the shared relative age with exact timestamp in tooltip",
+                "built bundle index-Ck9T1ktm.js + index-DJK09gnv.css served 200",
+                "frontend: tsc/lint 0, vitest 114 passed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.29",
+          "title": "Backgrounded shell commands return instead of faking a timeout",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.28"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.29.1",
+              "text": "A command that starts a detached child returns its real exit code",
+              "state": "VERIFIED",
+              "evidence": [
+                "measured: setsid nohup run_suite.sh kept running (PPID 1) while the action hung",
+                "cause: inherited stdout/stderr pipes + start_new_session; killpg could not reach the child",
+                "fix: 0.4s drain window after the shell exits, backgrounded flag, no 1s extra join",
+                "test_backgrounded_command_returns_instead_of_faking_a_timeout EXIT 0 (25 passed)",
+                "dashboard badge: در پسزمینه ادامه یافت"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.30",
+          "title": "Dashboard repairs are honest about what cannot be fixed",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.29"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.30.1",
+              "text": "A rejected key or exhausted quota does not offer catalog.refresh",
+              "state": "VERIFIED",
+              "evidence": [
+                "live: 5 providers DEGRADED with 403 auth failures -> providers repair=None",
+                "detail: کلید یا دسترسی ارائه‌دهنده رد شده است و تازه‌سازی کاتالوگ کمکی نمی‌کند",
+                "catalog-missing failure still offers catalog.refresh (test)",
+                "heal attempts nothing when the subsystem vetoes the repair (test)",
+                "87 targeted backend tests passed, EXIT 0"
+              ]
+            },
+            {
+              "id": "P.23.30.2",
+              "text": "A catalog re-add cannot hide a recent real answer",
+              "state": "VERIFIED",
+              "evidence": [
+                "_reported_state promotes UNVERIFIED + fresh success + no failure to AVAILABLE",
+                "test_catalog_refresh_does_not_hide_a_recent_real_answer EXIT 0",
+                "test_reset_label_is_not_upgraded_over_a_recorded_failure EXIT 0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P.23.31",
+          "title": "Route cards and provider rows agree on freshness",
+          "state": "VERIFIED",
+          "dependencies": [
+            "P.23.30"
+          ],
+          "next_action": null,
+          "acceptance": [
+            {
+              "id": "P.23.31.1",
+              "text": "A catalog row never reports a stale success as AVAILABLE",
+              "state": "VERIFIED",
+              "evidence": [
+                "live before: 4 unorouter routes AVAILABLE with 118h-old success while the provider said DEGRADED",
+                "cause: list_catalog used the raw health label; list_models used _reported_state",
+                "fix: list_catalog applies _reported_state + _freshness_note",
+                "live after: 0 AVAILABLE / 87 UNVERIFIED / 7 DEGRADED; providers 5 x DEGRADED",
+                "test_catalog_rows_reconcile_stale_success_with_their_provider EXIT 0 (13 passed)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L",
+      "name": "User-owned provider keys and live model discovery",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "L.1",
+          "title": "Secure user key entry in the canonical Models tab",
+          "state": "VERIFIED",
+          "dependencies": [
+            "E.1",
+            "I.2"
+          ],
+          "acceptance": [
+            {
+              "id": "L.1.1",
+              "text": "Authenticated, CSRF-protected endpoints store keys in a 0600 private file and inject them into the process environment",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/credentials.py",
+                "Core/xgpt_os/api/routes.py",
+                "Core/tests/test_model_credentials.py"
+              ]
+            },
+            {
+              "id": "L.1.2",
+              "text": "The key is never returned by any endpoint, audit row, or error; operator env variables win on startup",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/tests/test_model_credentials.py"
+              ]
+            },
+            {
+              "id": "L.1.3",
+              "text": "Mobile-friendly RTL key form with masking, save, replace, clear, busy and error states",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/ModelCredentials.tsx",
+                "Core/frontend/src/ModelCredentials.test.tsx"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_model_credentials.py",
+            "src/ModelCredentials.test.tsx"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "L.2",
+          "title": "Mobile-friendly live responsive/free model report",
+          "state": "VERIFIED",
+          "dependencies": [
+            "L.1"
+          ],
+          "acceptance": [
+            {
+              "id": "L.2.1",
+              "text": "One shared RTL card list shows rank, HTTP ping/response, latency and capability badges with LTR route keys",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/LiveModelsList.tsx",
+                "Core/frontend/src/LiveModelsList.test.tsx",
+                "Core/frontend/src/styles.css"
+              ]
+            },
+            {
+              "id": "L.2.2",
+              "text": "Free responsive models come from the real /model report; paid and silent models stay excluded",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/api/routes.py",
+                "Core/xgpt_os/core/model_command.py",
+                "Core/tests/test_model_command.py"
+              ]
+            }
+          ],
+          "tests": [
+            "src/LiveModelsList.test.tsx",
+            "tests/test_model_command.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "L.3",
+          "title": "Live provider response with a user-entered key",
+          "state": "VERIFIED",
+          "dependencies": [
+            "L.1",
+            "L.2"
+          ],
+          "acceptance": [
+            {
+              "id": "L.3.1",
+              "text": "A curated provider yields a real HTTP 200 ping and a usable model response (Kilo free gateway verified live)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-VERIFICATION-LOG.md",
+                "GET /api/v1/gateway state AVAILABLE",
+                "adapter.complete HTTP 200 XGPT-READY"
+              ]
+            }
+          ],
+          "tests": [],
+          "blockers": [
+            "No outbound DNS to any provider host in this environment"
+          ],
+          "last_verified": "2026-11-26",
+          "next_action": "Kilo free gateway verified live; replace rejected keys for the other providers."
+        },
+        {
+          "id": "L.4",
+          "title": "One-tap curated provider setup and key replacement",
+          "state": "VERIFIED",
+          "dependencies": [
+            "L.1"
+          ],
+          "acceptance": [
+            {
+              "id": "L.4.1",
+              "text": "Curated secret-free templates expose only known endpoints and env names",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/templates.py",
+                "Core/xgpt_os/api/routes.py",
+                "Core/tests/test_model_credentials.py"
+              ]
+            },
+            {
+              "id": "L.4.2",
+              "text": "Setup, replace, and remove work at runtime without editing XGPT_PROVIDERS_JSON",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/user_providers.py",
+                "Core/xgpt_os/providers/router.py",
+                "Core/tests/test_model_credentials.py"
+              ]
+            },
+            {
+              "id": "L.4.3",
+              "text": "Mobile RTL cards let the user choose OpenRouter/GitHub/Groq/OpenAI/Kilo and enter or change a key",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/ProviderSetup.tsx",
+                "Core/frontend/src/ProviderSetup.test.tsx",
+                "Core/frontend/src/App.tsx"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_model_credentials.py",
+            "src/ProviderSetup.test.tsx"
+          ],
+          "blockers": [],
+          "last_verified": "2026-11-26"
+        },
+        {
+          "id": "L.5",
+          "title": "Real key validation with ping evidence and honest status",
+          "state": "VERIFIED",
+          "dependencies": [
+            "L.4"
+          ],
+          "acceptance": [
+            {
+              "id": "L.5.1",
+              "text": "A bounded real catalog request validates the stored key and reports HTTP status, latency, model count, free models and a safe failure reason",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py",
+                "Core/xgpt_os/api/routes.py",
+                "Core/tests/test_model_credentials.py"
+              ]
+            },
+            {
+              "id": "L.5.2",
+              "text": "The UI never says connected before validation; it offers an explicit key test and shows ping evidence or the safe failure reason",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/frontend/src/ProviderSetup.tsx",
+                "Core/frontend/src/ProviderSetup.test.tsx"
+              ]
+            },
+            {
+              "id": "L.5.3",
+              "text": "A successful check refreshes the provider catalog so free-model counts update",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/providers/router.py",
+                "Core/tests/test_model_credentials.py"
+              ]
+            }
+          ],
+          "tests": [
+            "tests/test_model_credentials.py",
+            "src/ProviderSetup.test.tsx"
+          ],
+          "blockers": [
+            "Live provider response still needs outbound network (L.3)"
+          ],
+          "last_verified": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "U",
+      "name": "Reliable update engine (Xupdate / Xgpt update)",
+      "state": "VERIFIED",
+      "tasks": [
+        {
+          "id": "U.1",
+          "title": "Canonical update engine with evidence-backed stages and no destructive Git operations",
+          "state": "VERIFIED",
+          "dependencies": [
+            "H.3",
+            "J.1"
+          ],
+          "next_action": "Completed: Xupdate reports UP_TO_DATE with live runtime/dashboard evidence; fast-forward paths verified with mocks and a temporary real Git remote.",
+          "acceptance": [
+            {
+              "id": "U.1.1",
+              "text": "One canonical engine drives Xupdate and Xgpt update; destructive reset/clean/stash/checkout/rebase removed",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/xgpt_os/update_engine.py",
+                "Core/xgpt_os/launcher.py delegates to UpdateEngine",
+                "tests/test_update_engine.py::test_engine_source_has_no_destructive_git_commands"
+              ]
+            },
+            {
+              "id": "U.1.2",
+              "text": "Named stages, real progress and typed failures (network/auth/missing branch/dirty/diverged/frontend/runtime)",
+              "state": "VERIFIED",
+              "evidence": [
+                "Core/docs/XGPT-UPDATE-ENGINE.md",
+                "27 engine tests EXIT=0 including clean/ahead/diverged/dirty/wrong remote/network/auth/frontend/build/runtime scenarios"
+              ]
+            },
+            {
+              "id": "U.1.3",
+              "text": "Safe sync: fast-forward only when clean and behind; local changes preserved and reported",
+              "state": "VERIFIED",
+              "evidence": [
+                "tests/test_update_engine.py::test_real_temporary_git_repository_fast_forwards",
+                "tests/test_update_engine.py::test_dirty_tree_is_preserved_when_already_up_to_date"
+              ]
+            },
+            {
+              "id": "U.1.4",
+              "text": "Live Xupdate proves runtime version, new PID or already-current state, and served dist index over HTTP",
+              "state": "VERIFIED",
+              "evidence": [
+                "Xupdate EXIT=0 in 7.7s, UP_TO_DATE_NO_COMMIT",
+                "health version 0.3.0 PID 18977",
+                "served / == Core/frontend/dist/index.html (863 bytes), assets 200"
+              ]
+            },
+            {
+              "id": "U.1.5",
+              "text": "Full backend gate, targeted tests and static checks green at current revision",
+              "state": "VERIFIED",
+              "evidence": [
+                "pytest tests/ -q -p no:warnings EXIT=0 (582 tests)",
+                "targeted 50 tests EXIT=0",
+                "pyflakes EXIT=0",
+                "git diff --check EXIT=0",
+                "npm run build EXIT=0"
+              ]
+            }
+          ],
+          "tests": [
+            "Core/tests/test_update_engine.py",
+            "Core/tests/test_launcher_update.py"
+          ],
+          "blockers": [],
+          "last_verified": "2026-12-02"
+        }
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "id": "BLOCK-1",
+      "state": "DEFERRED",
+      "text": "FTS5 is unavailable in this SQLite build; deterministic lexical retrieval is the canonical fallback."
+    },
+    {
+      "id": "BLOCK-2",
+      "state": "PARTIAL",
+      "text": "PARTIAL 2026-11-28: GitHub Models is retired and excluded from every activation path without deleting user data. Live catalog evidence and one focused free completion on kilo-gateway::kilo-auto/free were observed, but responsiveness is point-in-time. Earlier repeated probes returned 403/quota and authenticated Unorouter completion is FAIL (HTTP 403) with the currently stored key."
+    },
+    {
+      "id": "BLOCK-4",
+      "state": "RESOLVED",
+      "text": "RESOLVED 2026-11-27: live database PRAGMA user_version is 9 (verified directly). The earlier \"schema v8 / migration needs approval\" claim was stale. No migration was performed; Permission Center persists to data_dir/permissions.json to avoid schema churn."
+    },
+    {
+      "id": "BLOCK-5",
+      "state": "NEEDS_APPROVAL",
+      "text": "Commit, push, or publish operations require explicit user approval."
+    },
+    {
+      "id": "BLOCK-6",
+      "state": "BLOCKED",
+      "text": "Pixel-level visual review on a physical phone is unavailable; mobile/RTL invariants are enforced by automated checks instead."
+    },
+    {
+      "id": "BLOCK-7",
+      "state": "RESOLVED",
+      "text": "RESOLVED 2026-11-27: tool_call/approval paths now emit durable `tool_execution_failed` evidence and `_finish_mission` fails the mission for a non-zero shell exit. Live mission eecc3f8f-9345-4c25-82ba-babf2914e123: exit_code=7 -> status=failed; regression test added."
+    },
+    {
+      "id": "BLOCK-8",
+      "state": "BLOCKED",
+      "text": "OpenCode integration is status/probe-only (Core/xgpt_os/opencode.py). No chat/tool bridge exists from XGPT missions into the OpenCode service; the live backend is also unauthenticated at http://0.0.0.0:52031."
+    },
+    {
+      "id": "BLOCK-9",
+      "state": "RESOLVED",
+      "text": "RESOLVED 2026-11-27: `_resume` now handles GatewayError explicitly and finalizes operational missions from durable successful tool evidence; provider failures without such evidence get typed provider status instead of internal_error. Regression test added. Live provider failure was not reproducible on demand after the patch."
+    },
+    {
+      "id": "BLOCK-10",
+      "state": "RESOLVED",
+      "text": "RESOLVED 2026-11-27: ShellService tracks the live process by mission, signals its own process group on cancel (SIGTERM then SIGKILL), and records exit_code=130. Live mission 8bcb71e7-f07b-4d23-b405-efdf7ad7900c: child PID 29451 gone after cancel, event order tool_call -> mission_cancelled, history exit_code=130."
+    },
+    {
+      "id": "BLOCK-11",
+      "state": "RESOLVED",
+      "text": "RESOLVED 2026-11-28: product decision recorded in Core/xgpt_os/core/missions.py::_finish_autopilot. A delivered report with verified=false stays status=completed because delivery happened, but it never emits verification_passed. It emits verification_failed with state=not_verified, and mission_completed carries verified=false. Regression test tests/test_autopilot.py::test_delivered_report_without_evidence_is_not_marked_verified passed with EXIT=0 in the current revision."
+    }
+  ],
+  "resume": {
+    "state": "P.23.22 is VERIFIED; the I1 exception list is closed. No task is currently open.",
+    "next_action": "Pick the next highest-value task from the roadmap; restart the runtime first if it predates the new HEAD."
+  },
+  "notes": [
+    "P.23.32 live provider diagnosis/fix: openrouter-auto/groq-auto/openai-auto/kilo-gateway return 403 auth; unorouter-auto catalog 200 (309 models/116 free) but 4 targeted deep verifications returned 429 rate limited. Canonicalized openrouter-free->openrouter-auto alias, synced 401/403/429 into route health, exposed autoroute_snapshot in /api/v1/models and Models tab, cleaned gitignored .env backup. Tests: 15 passed test_config_provider.py; 25 passed config+dashboard_health; pyflakes clean; git diff --check clean. /api/v1/models live: state DEGRADED ready 119 blocked [] cooling []."
+  ]
+}

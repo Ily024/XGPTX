@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The offline card lives in assets/offline.html (self-contained Persian
+         page), so only the launcher label is declared here. -->
+    <string name="app_name">XGPT OS</string>
+</resources>

@@ -1,0 +1,16 @@
+{
+  "name": "xgpt-os",
+  "version": "0.3.0",
+  "private": true,
+  "description": "XGPT OS mobile PWA",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @xgpt/os-web run dev",
+    "build": "npm --workspace @xgpt/os-web run build",
+    "lint": "npm --workspace @xgpt/os-web run lint",
+    "test": "npm --workspace @xgpt/os-web run test",
+    "typecheck": "npm --workspace @xgpt/os-web run typecheck"
+  }
+}
